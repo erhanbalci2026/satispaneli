@@ -1,0 +1,2218 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta name="robots" content="noindex, nofollow">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ERHAN DEMO | Sipariş Yönetim Merkezi</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              red: '#C8102E',
+              darkRed: '#A30B24',
+              lightRed: '#FFF5F6',
+              borderRed: '#F5C2C7',
+              bg: '#F4F5F7',
+              card: '#FFFFFF',
+              text: '#1F2937',
+              muted: '#6B7280'
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #F4F5F7;
+      color: #1F2937;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F1F3F5;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 3px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94A3B8;
+    }
+    .nav-item-active {
+      border: 1.5px solid #C8102E;
+      background-color: #FFF5F6;
+      color: #C8102E;
+      font-weight: 600;
+    }
+    @keyframes slideInRight {
+      from { transform: translateX(100%); }
+      to { transform: translateX(0); }
+    }
+    .drawer-animate {
+      animation: slideInRight 0.2s ease-out forwards;
+    }
+    @media print {
+      body * { visibility: hidden; }
+      #pdfModalPrintable, #pdfModalPrintable * { visibility: visible; }
+      #pdfModalPrintable { position: fixed; inset: 0; width: 100%; max-width: none; margin: 0; box-shadow: none; }
+      #reportPrintArea, #reportPrintArea * { visibility: visible; }
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-red-100 selection:text-red-900">
+
+  <!-- Toast Notification Container -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-[110] flex flex-col gap-2 pointer-events-none max-w-md"></div>
+
+  <!-- Login Overlay -->
+  <div id="loginOverlay" class="fixed inset-0 z-[100] bg-gray-100 flex items-center justify-center p-4">
+    <div class="w-full max-w-sm bg-white rounded-md border border-gray-200 shadow-sm p-6">
+      <div class="flex items-center gap-3 mb-1">
+        <div class="w-11 h-11 rounded bg-[#C8102E] flex items-center justify-center shrink-0">
+          <svg class="w-7 h-7 text-white" viewBox="0 0 32 32" fill="none"><path d="M8 6H18.5C22.6 6 25 8.2 25 11.7C25 14.4 23.4 16.3 20.8 17L25.5 26H20.3L16.2 17.7H12.5V26H8V6ZM12.5 14.1H18C19.8 14.1 20.7 13.2 20.7 11.8C20.7 10.4 19.8 9.6 18 9.6H12.5V14.1Z" fill="currentColor"/></svg>
+        </div>
+        <div><div class="font-bold text-gray-900">ERHAN DEMO</div><div class="text-xs text-gray-500">Sipariş Yönetim Paneli</div></div>
+      </div>
+      <div class="h-0.5 bg-[#C8102E] rounded-full my-4"></div>
+      <form id="loginForm" onsubmit="handleLogin(event)" class="space-y-3 text-xs">
+        <h2 class="text-base font-bold text-gray-900">Giriş Yap</h2>
+        <div><label class="block font-semibold text-gray-700 mb-1">Kullanıcı Adı</label><input id="loginUser" autocomplete="username" class="w-full px-3 py-2 border border-gray-300 rounded bg-white" /></div>
+        <div><label class="block font-semibold text-gray-700 mb-1">Şifre</label><input id="loginPass" type="password" autocomplete="current-password" class="w-full px-3 py-2 border border-gray-300 rounded bg-white" /></div>
+        <p id="loginError" class="hidden text-red-600 font-medium"></p>
+        <button type="submit" class="w-full px-4 py-2.5 rounded bg-[#C8102E] hover:bg-[#A30B24] text-white font-semibold cursor-pointer">Giriş Yap</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Main App Shell -->
+  <div class="min-h-screen flex flex-col lg:flex-row">
+
+    <!-- Mobile Top Header -->
+    <div class="lg:hidden bg-white border-b border-gray-200 px-4 py-3 flex items-center justify-between sticky top-0 z-30">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded bg-[#C8102E] flex items-center justify-center text-white font-bold text-lg shadow-sm">
+          <svg class="w-5 h-5 text-white" viewBox="0 0 32 32" fill="none" aria-label="R monogram">
+            <path d="M8 6H18.5C22.6 6 25 8.2 25 11.7C25 14.4 23.4 16.3 20.8 17L25.5 26H20.3L16.2 17.7H12.5V26H8V6ZM12.5 14.1H18C19.8 14.1 20.7 13.2 20.7 11.8C20.7 10.4 19.8 9.6 18 9.6H12.5V14.1Z" fill="currentColor"/>
+          </svg>
+        </div>
+        <div>
+          <div class="font-bold text-sm text-gray-900 leading-tight">ERHAN DEMO</div>
+          <div class="text-[11px] text-gray-500">Sipariş Yönetimi</div>
+        </div>
+      </div>
+      <button type="button" onclick="toggleMobileSidebar()" class="p-2 rounded border border-gray-200 text-gray-700 hover:bg-gray-50 cursor-pointer">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+    </div>
+
+    <!-- Left Sidebar -->
+    <aside id="sidebar" class="hidden lg:flex flex-col w-64 bg-white border-r border-gray-200 shrink-0 fixed lg:sticky top-0 h-screen z-40">
+      <!-- Top Brand Area -->
+      <div class="p-5 border-b border-gray-200">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded bg-[#C8102E] flex items-center justify-center shadow-sm shrink-0">
+            <svg class="w-7 h-7 text-white" viewBox="0 0 32 32" fill="none" aria-label="R monogram">
+              <path d="M8 6H18.5C22.6 6 25 8.2 25 11.7C25 14.4 23.4 16.3 20.8 17L25.5 26H20.3L16.2 17.7H12.5V26H8V6ZM12.5 14.1H18C19.8 14.1 20.7 13.2 20.7 11.8C20.7 10.4 19.8 9.6 18 9.6H12.5V14.1Z" fill="currentColor"/>
+            </svg>
+          </div>
+          <div>
+            <h1 class="font-bold text-base text-gray-900 tracking-tight leading-snug">ERHAN DEMO</h1>
+            <p id="sidebarCompanyLabel" class="text-xs text-gray-500 font-medium">Sipariş Yönetimi</p>
+          </div>
+        </div>
+        <div class="mt-3 h-0.5 w-full bg-[#C8102E] rounded-full opacity-90"></div>
+      </div>
+
+      <!-- Navigation Links -->
+      <nav class="flex-1 p-3.5 space-y-1.5 overflow-y-auto">
+        <button type="button" onclick="switchView('home')" id="nav-home" class="w-full text-left px-3.5 py-2.5 rounded text-sm text-gray-700 hover:bg-gray-50 transition flex items-center justify-between cursor-pointer">
+          <span>Ana Sayfa</span>
+        </button>
+
+        <button type="button" onclick="switchView('orders')" id="nav-orders" class="w-full text-left px-3.5 py-2.5 rounded text-sm nav-item-active transition flex items-center justify-between cursor-pointer">
+          <span>Sipariş Yönetimi</span>
+          <span id="sidebarBadgeCount" class="text-[11px] px-1.5 py-0.5 rounded bg-[#C8102E] text-white font-semibold">10</span>
+        </button>
+
+        <button type="button" onclick="switchView('new-order')" id="nav-new-order" class="w-full text-left px-3.5 py-2.5 rounded text-sm text-gray-700 hover:bg-gray-50 transition flex items-center justify-between cursor-pointer">
+          <span>Yeni Sipariş Girişi</span>
+          <span class="text-[10px] px-1.5 py-0.5 rounded bg-red-50 text-[#C8102E] border border-red-200 font-semibold">YENİ</span>
+        </button>
+
+        <button type="button" onclick="switchView('reporting')" id="nav-reporting" class="w-full text-left px-3.5 py-2.5 rounded text-sm text-gray-700 hover:bg-gray-50 transition flex items-center justify-between cursor-pointer">
+          <span>Raporlama</span>
+          <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 font-semibold">GENEL</span>
+        </button>
+
+        <button type="button" onclick="switchView('settings')" id="nav-settings" class="w-full text-left px-3.5 py-2.5 rounded text-sm text-gray-700 hover:bg-gray-50 transition flex items-center justify-between cursor-pointer">
+          <span>Ayarlar</span>
+        </button>
+              <button type="button" onclick="switchView('users')" id="nav-users" class="hidden w-full text-left px-3.5 py-2.5 rounded text-sm text-gray-700 hover:bg-gray-50 transition items-center justify-between cursor-pointer">
+          <span>Kullanıcılar</span>
+          <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 font-semibold">ADMİN</span>
+        </button>
+              <button type="button" onclick="switchView('products')" id="nav-products" class="hidden w-full text-left px-3.5 py-2.5 rounded text-sm text-gray-700 hover:bg-gray-50 transition items-center justify-between cursor-pointer">
+          <span>Ürünler</span>
+        </button>
+      </nav>
+
+      <!-- Bottom Status Box -->
+      <div class="p-4 border-t border-gray-200 bg-gray-50/70">
+        <div class="flex items-center gap-2 text-xs font-medium text-gray-700">
+          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+          <span>Sistem Aktif</span>
+        </div>
+        <p id="sidebarDbInfo" class="text-[11px] text-gray-500 mt-1">ERHAN DEMO · 2026</p>
+      </div>
+    </aside>
+
+    <!-- Main Content Wrapper -->
+    <div class="flex-1 flex flex-col min-w-0">
+
+      <!-- Top Header Bar -->
+      <header class="bg-white border-b border-gray-200 px-6 py-3.5 flex flex-wrap items-center justify-between gap-4 sticky top-0 z-20">
+        <div class="flex items-center gap-3">
+          <div class="w-1 h-6 bg-[#C8102E] rounded-full"></div>
+          <div>
+            <h2 id="headerTitle" class="text-base sm:text-lg font-bold text-gray-900">Sipariş Yönetim Merkezi</h2>
+            <p id="headerSubtitle" class="text-xs text-gray-500 hidden sm:block">Siparişleri model, cari veya ID ile arayın; durum, dekont ve fatura işlemlerini yönetin.</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <div id="headerCompanyBadge" class="hidden md:flex items-center gap-2 px-3 py-1.5 rounded bg-gray-100 border border-gray-200 text-xs font-medium text-gray-700">
+            <span class="w-2 h-2 rounded-full bg-[#C8102E]"></span>
+            <span>ERHAN DEMO 2026</span>
+          </div>
+          <div class="flex items-center gap-2 text-xs">
+            <span id="headerUserLabel" class="px-3 py-1.5 rounded bg-gray-100 border border-gray-200 font-medium text-gray-700">-</span>
+            <button type="button" onclick="logout()" class="px-3 py-1.5 rounded border border-gray-300 bg-white hover:bg-gray-100 text-gray-700 font-semibold cursor-pointer">Çıkış</button>
+          </div>
+          <button type="button" id="headerNewOrderBtn" onclick="switchView('new-order')" class="bg-[#C8102E] hover:bg-[#A30B24] text-white text-xs sm:text-sm font-semibold px-4 py-2 rounded shadow-sm transition flex items-center gap-1.5 cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M12 4v16m8-8H4"/></svg>
+            <span>Yeni Sipariş Oluştur</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- VIEW 1: SİPARİŞ YÖNETİMİ -->
+      <main id="view-orders" class="flex-1 p-4 sm:p-6 space-y-5">
+
+        <!-- Daily Date Selector Strip for Daily Active Orders & Daily Volume -->
+        <div class="bg-white rounded-md border border-gray-200 px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 text-xs">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="font-bold text-gray-800">Günlük Metrik Referans Günü:</span>
+            <input
+              type="date"
+              id="dailyMetricDate"
+              onchange="updateKPIs()"
+              class="px-2.5 py-1 border border-gray-300 rounded bg-gray-50 text-gray-800 font-semibold focus:outline-none focus:border-[#C8102E]"
+            />
+            <button
+              type="button"
+              onclick="setDailyMetricDate(DEFAULT_TODAY)"
+              class="px-2.5 py-1 rounded bg-[#FFF5F6] text-[#C8102E] border border-[#F5C2C7] font-semibold hover:bg-red-100 transition cursor-pointer"
+            >
+              Bugün
+            </button>
+          </div>
+          <span class="text-[11px] text-gray-500">
+            Üstteki ilk ve dördüncü kart seçili <strong>günlük</strong> tarihe göre girilen siparişleri gösterir. Genel dönem analizi için <strong>Raporlama</strong> sekmesini kullanın.
+          </span>
+        </div>
+
+        <!-- KPI Summary Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+          <div class="bg-white rounded-md border border-gray-200 border-l-4 border-l-[#C8102E] p-4 shadow-xs">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold uppercase tracking-wider text-gray-500">Toplam Aktif Sipariş (Günlük)</span>
+              <span class="p-1.5 rounded bg-red-50 text-[#C8102E]">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+              </span>
+            </div>
+            <div class="mt-2 flex items-baseline gap-2">
+              <span id="kpiTotalCount" class="text-2xl font-bold text-gray-900">0 Adet</span>
+              <span id="kpiDailyDateBadge" class="text-xs text-[#C8102E] font-semibold">Günlük</span>
+            </div>
+            <p id="kpiDailyOrdersSub" class="text-[11px] text-gray-400 mt-1">Seçili günde girilen aktif sipariş adedi</p>
+          </div>
+
+          <div class="bg-white rounded-md border border-gray-200 border-l-4 border-l-emerald-600 p-4 shadow-xs">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold uppercase tracking-wider text-gray-500">Sevkiyata Hazır</span>
+              <span class="p-1.5 rounded bg-emerald-50 text-emerald-600">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+              </span>
+            </div>
+            <div class="mt-2 flex items-baseline gap-2">
+              <span id="kpiReadyCount" class="text-2xl font-bold text-gray-900">4 Sipariş</span>
+              <span class="text-xs text-gray-500 font-medium">Onaylı</span>
+            </div>
+            <p class="text-[11px] text-gray-400 mt-1">Depo çıkışı ve irsaliye hazır</p>
+          </div>
+
+          <div class="bg-white rounded-md border border-gray-200 border-l-4 border-l-amber-500 p-4 shadow-xs">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold uppercase tracking-wider text-gray-500">Fatura Bekleyen</span>
+              <span class="p-1.5 rounded bg-amber-50 text-amber-600">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+              </span>
+            </div>
+            <div class="mt-2 flex items-baseline gap-2">
+              <span id="kpiPendingInvoiceCount" class="text-2xl font-bold text-gray-900">6 Sipariş</span>
+            </div>
+            <p class="text-[11px] text-gray-400 mt-1">Faturası kesilmeyi bekleyen siparişler</p>
+          </div>
+
+          <div class="bg-white rounded-md border border-gray-200 border-l-4 border-l-slate-700 p-4 shadow-xs">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold uppercase tracking-wider text-gray-500">Toplam Sipariş Hacmi (Günlük)</span>
+              <span class="p-1.5 rounded bg-slate-100 text-slate-700">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+              </span>
+            </div>
+            <div class="mt-2 flex items-baseline gap-2">
+              <span id="kpiTotalVolume" class="text-xl sm:text-2xl font-bold text-gray-900">0,00 ₺</span>
+            </div>
+            <p id="kpiDailyVolumeSub" class="text-[11px] text-gray-400 mt-1">Seçili günde girilen günlük sipariş hacmi</p>
+          </div>
+        </div>
+
+        <!-- Search, Model Chips & Filter Bar -->
+        <div class="bg-white rounded-md border border-gray-200 p-4 shadow-xs space-y-3">
+          <div class="relative w-full">
+            <svg class="w-4 h-4 text-[#C8102E] absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+            <input
+              type="text"
+              id="searchInput"
+              oninput="handleSearchInput()"
+              placeholder="Cari adı, sipariş ID, personel, marka, ürün adı veya barkod ara..."
+              class="w-full pl-10 pr-9 py-2.5 text-xs sm:text-sm border border-gray-300 rounded-md bg-gray-50/40 focus:bg-white focus:outline-none focus:border-[#C8102E] focus:ring-1 focus:ring-[#C8102E] transition"
+            />
+            <button
+              type="button"
+              id="clearSearchBtn"
+              onclick="clearSearchInput()"
+              title="Aramayı Temizle"
+              class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-gray-200 hover:bg-gray-300 text-gray-700 text-xs font-bold flex items-center justify-center transition cursor-pointer"
+            >×</button>
+          </div>
+
+          <!-- Quick Model Filter Chips -->
+          <div class="flex flex-wrap items-center gap-1.5 pt-0.5">
+            <span class="text-[11px] font-semibold text-gray-500 mr-1">Hızlı Marka Filtresi:</span>
+            <span id="modelChips" class="contents"></span>
+          </div>
+
+          <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-3 pt-2 border-t border-gray-100">
+            <div class="flex flex-wrap items-center gap-2.5 flex-1">
+              <select id="filterStatus" onchange="renderOrdersTable()" class="px-3 py-2 text-xs sm:text-sm border border-gray-300 rounded bg-white text-gray-700 focus:outline-none focus:border-[#C8102E]">
+                <option value="ALL">Durum: Tümü</option>
+                <option value="Hazırlanıyor">Hazırlanıyor</option>
+                <option value="Sevkiyata Hazır">Sevkiyata Hazır</option>
+                <option value="Fatura Bekleniyor">Fatura Bekleniyor</option>
+              </select>
+
+              <select id="filterAssignee" onchange="renderOrdersTable()" class="px-3 py-2 text-xs sm:text-sm border border-gray-300 rounded bg-white text-gray-700 focus:outline-none focus:border-[#C8102E]">
+                <option value="ALL">Görevli: Tümü</option>
+                <option value="ME">Bana Atananlar</option>
+                <option value="NONE">Atanmamış</option>
+              </select>
+
+              <select id="filterStaff" onchange="renderOrdersTable()" class="px-3 py-2 text-xs sm:text-sm border border-gray-300 rounded bg-white text-gray-700 focus:outline-none focus:border-[#C8102E]">
+                <option value="ALL">Personel: Tümü</option>
+                <option value="EKREM AYDEMİR">EKREM AYDEMİR</option>
+                <option value="VEYSEL DÜNDAR">VEYSEL DÜNDAR</option>
+                <option value="kemaltumer">kemaltumer</option>
+              </select>
+
+              <button type="button" onclick="resetFilters()" class="px-2.5 py-2 text-xs text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded border border-gray-200 transition cursor-pointer">
+                Filtreleri Sıfırla
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Model / Search Match Summary Banner -->
+        <div id="modelMatchBanner" class="hidden bg-[#FFF5F6] border border-[#F5C2C7] rounded-md p-3.5 shadow-2xs">
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+            <div class="space-y-1.5">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="px-2 py-0.5 rounded bg-[#C8102E] text-white text-[10px] font-bold uppercase tracking-wider">Model Eşleşme Özeti</span>
+                <span id="matchSummaryHeadline" class="text-xs sm:text-sm font-bold text-gray-900"></span>
+              </div>
+              <div id="matchFirmsList" class="flex flex-wrap items-center gap-1.5 text-xs"></div>
+            </div>
+            <button type="button" onclick="clearSearchInput()" class="self-start lg:self-center shrink-0 px-3 py-1.5 rounded bg-white hover:bg-gray-50 text-[#C8102E] border border-[#F5C2C7] text-xs font-semibold transition cursor-pointer">
+              Aramayı Temizle
+            </button>
+          </div>
+        </div>
+
+        <!-- Enterprise Orders Table -->
+        <div class="bg-white rounded-md border border-gray-200 shadow-xs overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-gray-50 border-b border-gray-200 text-[11px] font-bold uppercase tracking-wider text-gray-600">
+                  <th class="py-3 px-3">ID</th>
+                  <th class="py-3 px-3">TARİH</th>
+                  <th class="py-3 px-3">MÜŞTERİ ADI & EŞLEŞEN MODELLER</th>
+                  <th class="py-3 px-3 text-right">SİPARİŞ TUTARI</th>
+                  <th class="py-3 px-3">PERSONEL</th>
+                  <th class="py-3 px-3 text-center">DURUMU</th>
+                  <th class="py-3 px-3 text-center">DEKONT</th>
+                  <th class="py-3 px-3 text-center">FATURA</th>
+                  <th class="py-3 px-3 text-right">İŞLEMLER</th>
+                </tr>
+              </thead>
+              <tbody id="ordersTableBody" class="divide-y divide-gray-200 text-xs sm:text-[13px]"></tbody>
+            </table>
+          </div>
+
+          <div class="bg-gray-50 border-t border-gray-200 px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs text-gray-600">
+            <div>
+              Gösterilen kayıt: <span id="visibleRowCount" class="font-semibold text-gray-900">10</span> sipariş
+            </div>
+            <div class="flex items-center gap-4">
+              <span>Filtrelenen Toplam Tutar: <strong id="filteredTotalAmount" class="text-gray-900 font-bold">41.151.937,48 ₺</strong></span>
+            </div>
+          </div>
+        </div>
+      </main>
+
+      <!-- VIEW 2: YENİ SİPARİŞ GİRİŞİ (NO WAREHOUSE FIELD HERE) -->
+      <main id="view-new-order" class="hidden flex-1 p-4 sm:p-6 space-y-5">
+        <div class="bg-white rounded-md border border-gray-200 shadow-xs overflow-hidden">
+          <div class="border-b border-gray-200 px-6 py-4 bg-gray-50/60 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h3 class="text-base font-bold text-gray-900">Yeni Sipariş Oluştur</h3>
+              <p class="text-xs text-gray-500 mt-0.5">Müşteri ve ürün kalemlerini girerek yeni sipariş oluşturun.</p>
+            </div>
+            <button type="button" onclick="switchView('orders')" class="text-xs font-medium text-gray-600 hover:text-gray-900 px-3 py-1.5 rounded border border-gray-300 bg-white cursor-pointer">
+              ← Sipariş Listesine Dön
+            </button>
+          </div>
+
+          <form id="newOrderForm" onsubmit="handleCreateOrderSubmit(event)" class="p-6 space-y-6">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div class="md:col-span-2">
+                <label class="block text-xs font-semibold text-gray-700 mb-1">Müşteri / Cari Unvanı *</label>
+                <input
+                  type="text"
+                  id="newCustomer"
+                  list="customerDatalist"
+                  required
+                  placeholder="Cari seçin veya yazın (örn: VATAN BİLGİSAYAR SAN. VE TİC. A.Ş.)"
+                  class="w-full px-3 py-2 text-sm border border-gray-300 rounded bg-white focus:outline-none focus:border-[#C8102E]"
+                />
+                <datalist id="customerDatalist">
+                  <option value="GÜLAY İLETİŞİM ELEKTRONİK SAN.TİC.LTD.ŞTİ"></option>
+                  <option value="ECE BİLGİ TEKNOLOJİLERİ TİCARET LİMİTED ŞİRKETİ"></option>
+                  <option value="VATAN BİLGİSAYAR SAN. VE TİC. A.Ş."></option>
+                  <option value="Koçtaş Yapı Marketleri Tic. A.Ş"></option>
+                  <option value="BGL Teknoloji ve Bilişim Limited Şirketi"></option>
+                  <option value="EXTRA TEKNOLOJI BILISIM VE DIS TICARET ANONIM SIRKETI"></option>
+                  <option value="CEPPORT ILETISIM ELEKTRONIK IC VE DIS TIC"></option>
+                  <option value="Maitrox Services Bilişim Ltd. Şti."></option>
+                </datalist>
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-gray-700 mb-1">Sipariş Alan Personel *</label>
+                <select id="newStaff" required class="w-full px-3 py-2 text-sm border border-gray-300 rounded bg-white focus:outline-none focus:border-[#C8102E]">
+                  <option value="EKREM AYDEMİR">EKREM AYDEMİR</option>
+                  <option value="VEYSEL DÜNDAR">VEYSEL DÜNDAR</option>
+                  <option value="kemaltumer">kemaltumer</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div>
+                <label class="block text-xs font-semibold text-gray-700 mb-1">Operasyon Durumu</label>
+                <select id="newStatus" class="w-full px-3 py-2 text-sm border border-gray-300 rounded bg-white focus:outline-none focus:border-[#C8102E]">
+                  <option value="Hazırlanıyor">Hazırlanıyor</option>
+                  <option value="Sevkiyata Hazır">Sevkiyata Hazır</option>
+                  <option value="Fatura Bekleniyor">Fatura Bekleniyor</option>
+                </select>
+              </div>
+              <div class="md:col-span-2">
+                <label class="block text-xs font-semibold text-gray-700 mb-1">Sipariş Açıklaması / Not</label>
+                <input type="text" id="newNote" placeholder="Örn: Kurumsal sevkiyat talebi..." class="w-full px-3 py-2 text-sm border border-gray-300 rounded focus:outline-none focus:border-[#C8102E]" />
+              </div>
+            </div>
+
+            <!-- Line Items Section -->
+            <div class="border border-gray-200 rounded-md overflow-hidden">
+              <div class="bg-gray-50 px-4 py-2.5 border-b border-gray-200 flex items-center justify-between">
+                <span class="text-xs font-bold uppercase tracking-wider text-gray-700">Sipariş Kalemleri</span>
+                <button type="button" onclick="addNewOrderLine()" class="text-xs font-semibold text-[#C8102E] hover:text-[#A30B24] flex items-center gap-1 cursor-pointer">
+                  <span>+ Yeni Satır Ekle</span>
+                </button>
+              </div>
+
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                  <thead>
+                    <tr class="bg-gray-50/70 border-b border-gray-200 text-[11px] font-semibold text-gray-600">
+                      <th class="py-2.5 px-3 w-40">BARKOD</th>
+                      <th class="py-2.5 px-3">ÜRÜN / MODEL ADI</th>
+                      <th class="py-2.5 px-3 w-20 text-right">ADET</th>
+                      <th class="py-2.5 px-3 w-36 text-right">KDV DAHİL BİRİM FİYAT</th>
+                      <th class="py-2.5 px-3 w-36 text-right" title="KDV Dahil Birim Fiyat / (1 + KDV Oranı) formülüyle otomatik hesaplanır">BİRİM FİYAT (KDV HARİÇ) 🔒</th>
+                      <th class="py-2.5 px-3 w-24 text-center" title="KDV oranı kilitlidir ve ürün/ayar tanımından gelir">KDV % 🔒</th>
+                      <th class="py-2.5 px-3 w-36 text-right">SATIR TOPLAMI (KDV DAHİL)</th>
+                      <th class="py-2.5 px-3 w-12 text-center"></th>
+                    </tr>
+                  </thead>
+                  <tbody id="newOrderLinesBody" class="divide-y divide-gray-200 text-xs"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Totals & Notice -->
+            <div class="flex flex-col md:flex-row items-start md:items-end justify-between gap-6 pt-2">
+              <div class="bg-slate-50 border border-slate-200 rounded p-3 text-xs text-slate-700 max-w-lg space-y-1">
+                <div><strong>Sipariş Akışı:</strong> Yeni siparişte depo seçimi bulunmaz. Kaydettikten sonra sipariş <strong>Sipariş Yönetimi</strong> ekranında listelenir; durum, dekont ve fatura işlemlerini oradan yönetebilirsiniz.</div>
+                <div class="text-[11px] text-slate-500"><strong>Otomatik Ters Hesaplama:</strong> Girdiğiniz <em>KDV Dahil Birim Fiyat</em> üzerinden <em>KDV Hariç Birim Fiyat = KDV Dahil Birim Fiyat / (1 + KDV%)</em> olarak kilitli alanda otomatik hesaplanır.</div>
+              </div>
+
+              <div class="w-full md:w-96 bg-gray-50 border border-gray-200 rounded-md p-4 space-y-2 text-xs">
+                <div class="flex justify-between text-gray-600">
+                  <span>KDV Hariç Tutar:</span>
+                  <span id="calcSubtotal" class="font-semibold text-gray-900">0,00 ₺</span>
+                </div>
+                <div class="flex justify-between text-gray-600">
+                  <span>Toplam KDV Tutarı:</span>
+                  <span id="calcVat" class="font-semibold text-gray-900">0,00 ₺</span>
+                </div>
+                <div class="border-t border-gray-200 pt-2 flex justify-between text-sm font-bold text-gray-900">
+                  <span>KDV Dahil Genel Toplam:</span>
+                  <span id="calcGrandTotal" class="text-[#C8102E]">0,00 ₺</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="border-t border-gray-200 pt-4 flex flex-wrap items-center justify-end gap-3">
+              <button type="button" onclick="switchView('orders')" class="px-4 py-2.5 rounded border border-gray-300 bg-white text-gray-700 text-xs sm:text-sm font-medium hover:bg-gray-50 cursor-pointer">
+                Vazgeç
+              </button>
+              <button type="submit" class="px-5 py-2.5 rounded bg-[#C8102E] hover:bg-[#A30B24] text-white text-xs sm:text-sm font-semibold shadow-sm transition flex items-center gap-2 cursor-pointer">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                <span>Siparişi Kaydet (Sipariş Yönetimine Gönder)</span>
+              </button>
+            </div>
+          </form>
+        </div>
+      </main>
+
+      <!-- VIEW 3: RAPORLAMA (GENEL RAPORLAMA SEKME EKRANI) -->
+      <main id="view-reporting" class="hidden flex-1 p-4 sm:p-6 space-y-5">
+        <div id="reportPrintArea" class="space-y-5">
+          <!-- Report Header & Filters Card -->
+          <div class="bg-white rounded-md border border-gray-200 p-5 shadow-xs space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-gray-100">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="px-2 py-0.5 rounded bg-[#C8102E] text-white text-[10px] font-bold uppercase tracking-wider">Genel Raporlama</span>
+                  <h3 class="text-base sm:text-lg font-bold text-gray-900">Dönemsel, Cari, Personel & Model Raporu</h3>
+                </div>
+                <p id="reportPeriodCaption" class="text-xs text-gray-500 mt-0.5">Seçili periyot ve filtrelere göre dinamik hesaplanan genel rapor özeti.</p>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-2">
+                <button type="button" onclick="exportReportCsv()" class="px-3.5 py-2 rounded bg-gray-900 hover:bg-black text-white text-xs font-semibold transition flex items-center gap-1.5 cursor-pointer">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                  <span>CSV / Excel İndir</span>
+                </button>
+                <button type="button" onclick="window.print()" class="px-3.5 py-2 rounded border border-gray-300 bg-white hover:bg-gray-50 text-gray-800 text-xs font-semibold transition flex items-center gap-1.5 cursor-pointer">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+                  <span>Yazdır / PDF Rapor</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Period Presets & Custom Dates -->
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="text-xs font-semibold text-gray-600 mr-1">Periyot:</span>
+                <button type="button" onclick="setReportPeriod('DAILY')" data-period-btn="DAILY" class="report-period-btn px-3 py-1.5 rounded text-xs font-semibold border border-gray-200 bg-gray-50 text-gray-700 hover:bg-gray-100 cursor-pointer">Günlük</button>
+                <button type="button" onclick="setReportPeriod('WEEKLY')" data-period-btn="WEEKLY" class="report-period-btn px-3 py-1.5 rounded text-xs font-semibold border border-gray-200 bg-gray-50 text-gray-700 hover:bg-gray-100 cursor-pointer">Haftalık</button>
+                <button type="button" onclick="setReportPeriod('MONTHLY')" data-period-btn="MONTHLY" class="report-period-btn px-3 py-1.5 rounded text-xs font-semibold border border-gray-200 bg-gray-50 text-gray-700 hover:bg-gray-100 cursor-pointer">Aylık</button>
+                <button type="button" onclick="setReportPeriod('ALL')" data-period-btn="ALL" class="report-period-btn px-3 py-1.5 rounded text-xs font-semibold border border-[#C8102E] bg-[#FFF5F6] text-[#C8102E] cursor-pointer">Tüm Dönem</button>
+                <button type="button" onclick="setReportPeriod('CUSTOM')" data-period-btn="CUSTOM" class="report-period-btn px-3 py-1.5 rounded text-xs font-semibold border border-gray-200 bg-gray-50 text-gray-700 hover:bg-gray-100 cursor-pointer">Özel Tarih Aralığı</button>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-2 text-xs">
+                <label class="text-gray-500 font-medium">Başlangıç:</label>
+                <input type="date" id="reportStartDate" onchange="onCustomDateChange()" class="px-2.5 py-1.5 border border-gray-300 rounded bg-white text-gray-800" />
+                <label class="text-gray-500 font-medium">Bitiş:</label>
+                <input type="date" id="reportEndDate" onchange="onCustomDateChange()" class="px-2.5 py-1.5 border border-gray-300 rounded bg-white text-gray-800" />
+              </div>
+            </div>
+
+            <!-- Detailed Filter Controls -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5 pt-2 border-t border-gray-100 text-xs">
+              <select id="reportFilterStatus" onchange="renderReportingView()" class="px-3 py-2 border border-gray-300 rounded bg-white text-gray-700">
+                <option value="ALL">Durum: Tümü</option>
+                <option value="Hazırlanıyor">Hazırlanıyor</option>
+                <option value="Sevkiyata Hazır">Sevkiyata Hazır</option>
+                <option value="Fatura Bekleniyor">Fatura Bekleniyor</option>
+              </select>
+
+              <select id="reportFilterStaff" onchange="renderReportingView()" class="px-3 py-2 border border-gray-300 rounded bg-white text-gray-700">
+                <option value="ALL">Personel: Tümü</option>
+                <option value="EKREM AYDEMİR">EKREM AYDEMİR</option>
+                <option value="VEYSEL DÜNDAR">VEYSEL DÜNDAR</option>
+                <option value="kemaltumer">kemaltumer</option>
+              </select>
+
+              <input
+                type="text"
+                id="reportFilterCustomer"
+                oninput="renderReportingView()"
+                placeholder="Cari / Müşteri filtrele..."
+                class="px-3 py-2 border border-gray-300 rounded bg-white text-gray-800"
+              />
+
+              <input
+                type="text"
+                id="reportFilterModel"
+                oninput="renderReportingView()"
+                placeholder="Model veya SKU filtrele..."
+                class="px-3 py-2 border border-gray-300 rounded bg-white text-gray-800"
+              />
+            </div>
+          </div>
+
+          <!-- Report Summary KPIs -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+            <div class="bg-white rounded-md border border-gray-200 border-l-4 border-l-[#C8102E] p-4 shadow-xs">
+              <span class="text-xs font-semibold uppercase tracking-wider text-gray-500">Raporlanan Sipariş Adedi</span>
+              <div id="repKpiOrderCount" class="text-2xl font-bold text-gray-900 mt-1.5">0 Sipariş</div>
+              <p id="repKpiUniqueCustomers" class="text-[11px] text-gray-500 mt-1">0 farklı cari / müşteri</p>
+            </div>
+
+            <div class="bg-white rounded-md border border-gray-200 border-l-4 border-l-slate-800 p-4 shadow-xs">
+              <span class="text-xs font-semibold uppercase tracking-wider text-gray-500">Genel Sipariş Hacmi</span>
+              <div id="repKpiTotalVolume" class="text-2xl font-bold text-gray-900 mt-1.5">0,00 ₺</div>
+              <p id="repKpiAvgOrder" class="text-[11px] text-gray-500 mt-1">Ortalama sipariş: 0,00 ₺</p>
+            </div>
+
+            <div class="bg-white rounded-md border border-gray-200 border-l-4 border-l-emerald-600 p-4 shadow-xs">
+              <span class="text-xs font-semibold uppercase tracking-wider text-gray-500">Sevkiyata Hazır Hacim</span>
+              <div id="repKpiReadyVolume" class="text-2xl font-bold text-emerald-700 mt-1.5">0,00 ₺</div>
+              <p id="repKpiReadyCount" class="text-[11px] text-gray-500 mt-1">0 sipariş sevkiyata hazır</p>
+            </div>
+
+            <div class="bg-white rounded-md border border-gray-200 border-l-4 border-l-amber-500 p-4 shadow-xs">
+              <span class="text-xs font-semibold uppercase tracking-wider text-gray-500">Toplam Satılan Model Adedi</span>
+              <div id="repKpiTotalUnits" class="text-2xl font-bold text-gray-900 mt-1.5">0 Adet</div>
+              <p id="repKpiDekontInvoice" class="text-[11px] text-gray-500 mt-1">Dekontlu: 0 · Faturalı: 0</p>
+            </div>
+          </div>
+
+          <!-- Customer & Staff Breakdown Grid -->
+          <div class="grid grid-cols-1 xl:grid-cols-3 gap-5">
+            <!-- Cari / Müşteri Bazlı Rapor -->
+            <div class="xl:col-span-2 bg-white rounded-md border border-gray-200 shadow-xs overflow-hidden">
+              <div class="px-4 py-3 bg-gray-50 border-b border-gray-200 flex items-center justify-between">
+                <h4 class="text-xs font-bold uppercase tracking-wider text-gray-800">Müşteri / Cari Bazlı Genel Rapor</h4>
+                <span id="repCustomerRowBadge" class="text-[11px] font-semibold text-gray-500">0 Cari</span>
+              </div>
+              <div class="overflow-x-auto">
+                <table class="w-full text-left text-xs">
+                  <thead class="bg-gray-50/70 border-b border-gray-200 text-[11px] text-gray-600 font-bold">
+                    <tr>
+                      <th class="py-2.5 px-3">MÜŞTERİ / CARİ</th>
+                      <th class="py-2.5 px-3 text-center">SİPARİŞ</th>
+                      <th class="py-2.5 px-3 text-center">SEVKİYATA HAZIR</th>
+                      <th class="py-2.5 px-3 text-right">TOPLAM HACİM</th>
+                    </tr>
+                  </thead>
+                  <tbody id="repCustomerTableBody" class="divide-y divide-gray-200"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Personel Performans Raporu -->
+            <div class="bg-white rounded-md border border-gray-200 shadow-xs overflow-hidden">
+              <div class="px-4 py-3 bg-gray-50 border-b border-gray-200">
+                <h4 class="text-xs font-bold uppercase tracking-wider text-gray-800">Personel Performans Raporu</h4>
+              </div>
+              <div id="repStaffList" class="p-4 space-y-3 text-xs"></div>
+            </div>
+          </div>
+
+          <!-- Model / SKU Sales Report & Filtered Orders Detail -->
+          <div class="grid grid-cols-1 xl:grid-cols-2 gap-5">
+            <div class="bg-white rounded-md border border-gray-200 shadow-xs overflow-hidden">
+              <div class="px-4 py-3 bg-gray-50 border-b border-gray-200">
+                <h4 class="text-xs font-bold uppercase tracking-wider text-gray-800">Ürün / Model Bazlı Satış Raporu</h4>
+              </div>
+              <div class="overflow-x-auto">
+                <table class="w-full text-left text-xs">
+                  <thead class="bg-gray-50/70 border-b border-gray-200 text-[11px] text-gray-600 font-bold">
+                    <tr>
+                      <th class="py-2.5 px-3">BARKOD</th>
+                      <th class="py-2.5 px-3">MODEL / ÜRÜN</th>
+                      <th class="py-2.5 px-3 text-right">ADET</th>
+                      <th class="py-2.5 px-3 text-right">TUTAR (KDV DAHİL)</th>
+                    </tr>
+                  </thead>
+                  <tbody id="repModelTableBody" class="divide-y divide-gray-200"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-md border border-gray-200 shadow-xs overflow-hidden">
+              <div class="px-4 py-3 bg-gray-50 border-b border-gray-200">
+                <h4 class="text-xs font-bold uppercase tracking-wider text-gray-800">Rapor Kapsamındaki Sipariş Dökümü</h4>
+              </div>
+              <div class="overflow-x-auto max-h-80">
+                <table class="w-full text-left text-xs">
+                  <thead class="bg-gray-50/70 border-b border-gray-200 text-[11px] text-gray-600 font-bold sticky top-0">
+                    <tr>
+                      <th class="py-2.5 px-3">ID / TARİH</th>
+                      <th class="py-2.5 px-3">CARİ</th>
+                      <th class="py-2.5 px-3 text-center">DURUM</th>
+                      <th class="py-2.5 px-3 text-right">TUTAR</th>
+                    </tr>
+                  </thead>
+                  <tbody id="repOrdersTableBody" class="divide-y divide-gray-200"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+
+      <!-- VIEW 4: ANA SAYFA -->
+      <main id="view-home" class="hidden flex-1 p-4 sm:p-6 space-y-6">
+        <div class="bg-white rounded-md border border-gray-200 p-6 shadow-xs">
+          <div class="flex items-center gap-2.5">
+            <div class="w-1 h-7 bg-[#C8102E] rounded-full"></div>
+            <h3 class="text-xl font-bold text-gray-900">ERHAN DEMO · Sipariş İşlemleri</h3>
+          </div>
+          <p class="text-xs sm:text-sm text-gray-500 mt-1">Siparişleri oluşturun, ürün modeline göre hangi carilerde bulunduğunu görün ve durumlarını yönetin.</p>
+
+          <!-- Quick Model Search Box from Home -->
+          <div class="mt-5 p-4 rounded-md bg-gray-50 border border-gray-200">
+            <label class="block text-xs font-bold text-gray-700 mb-2">Hızlı Model & Cari Arama</label>
+            <div class="flex flex-col sm:flex-row gap-2">
+              <input
+                type="text"
+                id="homeQuickSearch"
+                placeholder="Marka, barkod veya ürün adı girin..."
+                class="flex-1 px-3.5 py-2 text-xs sm:text-sm border border-gray-300 rounded bg-white focus:outline-none focus:border-[#C8102E]"
+              />
+              <button type="button" onclick="runHomeQuickSearch()" class="px-4 py-2 rounded bg-[#C8102E] hover:bg-[#A30B24] text-white text-xs sm:text-sm font-semibold transition cursor-pointer">
+                Modelleri & Carileri Bul
+              </button>
+            </div>
+          </div>
+
+          <h4 class="text-sm font-bold text-gray-800 mt-6 mb-3">Hızlı İşlemler</h4>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="border border-gray-200 border-l-4 border-l-[#C8102E] bg-gray-50/60 p-5 rounded-md flex flex-col justify-between">
+              <div>
+                <h5 class="font-bold text-base text-gray-900">Yeni Sipariş Girişi</h5>
+                <p class="text-xs text-gray-600 mt-1.5 leading-relaxed">Müşteri ve model kalemlerini seçerek hızlıca yeni sipariş oluşturun.</p>
+              </div>
+              <button type="button" onclick="switchView('new-order')" class="mt-5 px-4 py-2.5 bg-[#C8102E] hover:bg-[#A30B24] text-white text-xs font-semibold rounded transition cursor-pointer">
+                + Yeni Sipariş Oluştur
+              </button>
+            </div>
+
+            <div class="border border-gray-200 bg-gray-50/60 p-5 rounded-md flex flex-col justify-between">
+              <div>
+                <h5 class="font-bold text-base text-gray-900">Genel Raporlama</h5>
+                <p class="text-xs text-gray-600 mt-1.5 leading-relaxed">Günlük, haftalık, aylık veya özel tarih aralığında cari, personel ve model raporları çekin.</p>
+              </div>
+              <button type="button" onclick="switchView('reporting')" class="mt-5 px-4 py-2.5 bg-white hover:bg-gray-100 text-gray-800 border border-gray-300 text-xs font-semibold rounded transition cursor-pointer">
+                Raporlamayı Aç
+              </button>
+            </div>
+          </div>
+
+          <h4 class="text-sm font-bold text-gray-800 mt-6 mb-3">Son İşlem Bilgileri</h4>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="border border-gray-200 bg-gray-50 p-4 rounded-md">
+              <span class="text-[11px] text-gray-500">Son Sipariş</span>
+              <div id="homeLastOrder" class="text-sm font-bold text-gray-900 mt-1">#10135 · GÜLAY İLETİŞİM</div>
+            </div>
+            <div class="border border-gray-200 bg-gray-50 p-4 rounded-md">
+              <span class="text-[11px] text-gray-500">Operasyon Durumu</span>
+              <div id="homeLastStatus" class="text-sm font-bold text-gray-900 mt-1">-</div>
+            </div>
+            <div class="border border-gray-200 bg-gray-50 p-4 rounded-md">
+              <span class="text-[11px] text-gray-500">Sipariş Tutarı</span>
+              <div id="homeLastAmount" class="text-sm font-bold text-emerald-600 mt-1">-</div>
+            </div>
+          </div>
+        </div>
+      </main>
+
+      <!-- VIEW: ÜRÜNLER -->
+      <main id="view-products" class="hidden flex-1 p-4 sm:p-6 space-y-5">
+        <div class="grid grid-cols-1 xl:grid-cols-3 gap-5">
+          <form onsubmit="saveProduct(event)" class="bg-white rounded-md border border-gray-200 p-5 shadow-xs space-y-3 text-xs xl:col-span-1 self-start">
+            <h3 id="pfTitle" class="text-base font-bold text-gray-900">Yeni Ürün Ekle</h3>
+            <input type="hidden" id="pfId" />
+            <div><label class="block font-semibold text-gray-700 mb-1">Marka</label><input id="pfBrand" maxlength="100" class="w-full px-3 py-2 border border-gray-300 rounded bg-white" /></div>
+            <div><label class="block font-semibold text-gray-700 mb-1">Barkod</label><input id="pfBarcode" maxlength="40" autocomplete="off" class="w-full px-3 py-2 border border-gray-300 rounded bg-white font-mono" /></div>
+            <div><label class="block font-semibold text-gray-700 mb-1">Ürün Adı</label><input id="pfName" maxlength="255" class="w-full px-3 py-2 border border-gray-300 rounded bg-white" /></div>
+            <p id="pfError" class="hidden text-red-600 font-medium"></p>
+            <div class="flex gap-2">
+              <button type="submit" id="pfSubmit" class="flex-1 px-4 py-2.5 rounded bg-[#C8102E] hover:bg-[#A30B24] text-white font-semibold cursor-pointer">Ürünü Ekle</button>
+              <button type="button" id="pfCancel" onclick="resetProductForm()" class="hidden px-4 py-2.5 rounded border border-gray-300 bg-white hover:bg-gray-100 text-gray-700 font-semibold cursor-pointer">Vazgeç</button>
+            </div>
+          </form>
+          <div class="xl:col-span-2 bg-white rounded-md border border-gray-200 shadow-xs overflow-hidden">
+            <div class="px-4 py-3 bg-gray-50 border-b border-gray-200 flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-gray-800">Ürün Listesi <span id="prodCount" class="text-gray-500 font-medium normal-case"></span></span>
+              <input id="prodSearch" oninput="renderProductsView()" placeholder="Marka, barkod veya ürün adı ara" class="px-3 py-1.5 text-xs border border-gray-300 rounded bg-white w-full sm:w-64" />
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs">
+                <thead class="bg-gray-50/70 border-b border-gray-200 text-[11px] text-gray-600 font-bold"><tr>
+                  <th class="py-2.5 px-3">MARKA</th><th class="py-2.5 px-3">BARKOD</th><th class="py-2.5 px-3">ÜRÜN ADI</th><th class="py-2.5 px-3">DURUM</th><th class="py-2.5 px-3 text-right">İŞLEM</th>
+                </tr></thead>
+                <tbody id="productsTableBody" class="divide-y divide-gray-200"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </main>
+
+      <!-- VIEW: KULLANICILAR -->
+      <main id="view-users" class="hidden flex-1 p-4 sm:p-6 space-y-5">
+        <div class="grid grid-cols-1 xl:grid-cols-3 gap-5">
+          <form onsubmit="createUser(event)" class="bg-white rounded-md border border-gray-200 p-5 shadow-xs space-y-3 text-xs xl:col-span-1 self-start">
+            <h3 class="text-base font-bold text-gray-900">Yeni Kullanıcı</h3>
+            <div><label class="block font-semibold text-gray-700 mb-1">Ad Soyad</label><input id="nuName" class="w-full px-3 py-2 border border-gray-300 rounded bg-white" /></div>
+            <div><label class="block font-semibold text-gray-700 mb-1">Kullanıcı Adı</label><input id="nuUsername" autocomplete="off" class="w-full px-3 py-2 border border-gray-300 rounded bg-white" /></div>
+            <div><label class="block font-semibold text-gray-700 mb-1">Şifre (en az 8 karakter)</label><input id="nuPassword" type="text" autocomplete="off" class="w-full px-3 py-2 border border-gray-300 rounded bg-white" /></div>
+            <div><label class="block font-semibold text-gray-700 mb-1">Rol</label>
+              <select id="nuRole" class="w-full px-3 py-2 border border-gray-300 rounded bg-white"><option value="user">Kullanıcı (aşağıdaki yetkilerle)</option><option value="admin">Admin (tüm yetkiler + kullanıcı yönetimi)</option></select></div>
+            <div><div class="font-semibold text-gray-700 mb-1">Yetkiler</div><div id="newUserPerms" class="space-y-1.5"></div></div>
+            <p id="nuError" class="hidden text-red-600 font-medium"></p>
+            <button type="submit" class="w-full px-4 py-2.5 rounded bg-[#C8102E] hover:bg-[#A30B24] text-white font-semibold cursor-pointer">Kullanıcı Oluştur</button>
+          </form>
+          <div class="xl:col-span-2 bg-white rounded-md border border-gray-200 shadow-xs overflow-hidden">
+            <div class="px-4 py-3 bg-gray-50 border-b border-gray-200 text-xs font-bold uppercase tracking-wider text-gray-800">Kullanıcılar & Yetkileri</div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs">
+                <thead class="bg-gray-50/70 border-b border-gray-200 text-[11px] text-gray-600 font-bold"><tr>
+                  <th class="py-2.5 px-3">KULLANICI</th><th class="py-2.5 px-3">ROL / DURUM</th><th class="py-2.5 px-3">YETKİLER</th><th class="py-2.5 px-3 text-center">GÖREV</th><th class="py-2.5 px-3 text-right">İŞLEM</th>
+                </tr></thead>
+                <tbody id="usersTableBody" class="divide-y divide-gray-200"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </main>
+
+      <!-- VIEW 6: AYARLAR -->
+      <main id="view-settings" class="hidden flex-1 p-4 sm:p-6">
+        <div class="bg-white rounded-md border border-gray-200 p-6 shadow-xs max-w-2xl space-y-5">
+          <div>
+            <h3 class="text-base font-bold text-gray-900">ERHAN DEMO Ayarları</h3>
+            <p class="text-xs text-gray-500 mt-0.5">Yeni siparişlerde kullanılacak varsayılan KDV oranı.</p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+            <div>
+              <label class="block font-semibold text-gray-700 mb-1">Varsayılan KDV Oranı (%)</label>
+              <input type="number" id="settingDefaultVat" value="20" min="0" max="100" class="w-full px-3 py-2 border border-gray-300 rounded" />
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-gray-200">
+            <button type="button" onclick="saveSettings()" class="px-5 py-2 rounded bg-[#C8102E] hover:bg-[#A30B24] text-white text-xs font-semibold transition cursor-pointer">
+              Ayarları Kaydet
+            </button>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Hidden File Input for Dekont Upload -->
+  <input type="file" id="hiddenDekontInput" accept=".pdf,.jpg,.jpeg,.png" class="hidden" onchange="handleHiddenDekontFile(event)" />
+  <input type="file" id="hiddenInvoiceInput" accept=".pdf,.jpg,.jpeg,.png" class="hidden" onchange="handleHiddenInvoiceFile(event)" />
+
+  <!-- SLIDE-OVER ORDER DETAIL / EDIT DRAWER -->
+  <div id="orderDrawerBackdrop" onclick="closeOrderDrawer()" class="fixed inset-0 bg-black/40 z-40 hidden backdrop-blur-[1px]"></div>
+  <aside id="orderDrawer" class="fixed top-0 right-0 h-full w-full max-w-xl bg-white shadow-2xl z-50 hidden flex-col drawer-animate border-l border-gray-200">
+    <div class="px-6 py-4 border-b border-gray-200 flex items-center justify-between bg-gray-50">
+      <div class="flex items-center gap-2.5">
+        <span id="drawerOrderId" class="text-base font-bold text-gray-900">#10137</span>
+        <span id="drawerOrderDate" class="text-xs text-gray-500">-</span>
+      </div>
+      <button type="button" onclick="closeOrderDrawer()" class="p-1.5 rounded text-gray-500 hover:text-gray-900 hover:bg-gray-200 cursor-pointer">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+    </div>
+
+    <div class="flex-1 overflow-y-auto p-6 space-y-5 text-xs">
+
+      <!-- Customer & Meta -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-gray-50 p-4 rounded-md border border-gray-200">
+        <div class="sm:col-span-2">
+          <span class="text-gray-500 block">Müşteri / Cari</span>
+          <strong id="drawerCustomerName" class="text-sm text-gray-900">-</strong>
+        </div>
+        <div>
+          <span class="text-gray-500 block">Sipariş Alan Personel</span>
+          <strong id="drawerStaff" class="text-gray-800">-</strong>
+        </div>
+        <div>
+          <span class="text-gray-500 block">Görevli Kullanıcı</span>
+          <select id="drawerAssignSelect" onchange="assignOrderFromDrawer()" class="w-full px-2 py-1.5 border border-gray-300 rounded bg-white text-xs"></select>
+        </div>
+        <div>
+          <span class="text-gray-500 block">Operasyon Durumu</span>
+          <strong id="drawerCurrentStatusLabel" class="text-gray-800">-</strong>
+        </div>
+      </div>
+
+      <div id="drawerNoteBox" class="hidden text-xs p-3 border border-amber-200 bg-amber-50 rounded text-gray-700"><span class="font-semibold">Sipariş Notu:</span> <span id="drawerNoteText"></span></div>
+
+      <!-- Status Control -->
+      <div>
+        <label class="block font-semibold text-gray-700 mb-1">Operasyon Durumu Güncelle</label>
+        <select id="drawerStatusSelect" onchange="updateOrderStatusFromDrawer()" class="w-full px-3 py-2 border border-gray-300 rounded bg-white">
+          <option value="Hazırlanıyor">Hazırlanıyor</option>
+          <option value="Sevkiyata Hazır">Sevkiyata Hazır</option>
+          <option value="Fatura Bekleniyor">Fatura Bekleniyor</option>
+        </select>
+      </div>
+
+      <!-- Dekont & Fatura Actions -->
+      <div class="flex flex-wrap items-center justify-between gap-2 p-3 border border-gray-200 rounded-md bg-gray-50/60">
+        <div>
+          <span class="font-semibold text-gray-800 block">Ödeme Dekontu & Fatura</span>
+          <span id="drawerDekontStatusText" class="text-gray-500">Dekont durumu kontrol ediliyor</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="triggerDekontUploadForOrder(activeDrawerOrderId)" class="px-3 py-1.5 rounded border border-gray-300 bg-white hover:bg-gray-100 font-semibold text-gray-800 cursor-pointer">
+            Dekont Yükle
+          </button>
+          <button type="button" id="drawerInvoiceBtn" onclick="triggerInvoiceUploadForOrder(activeDrawerOrderId)" class="px-3 py-1.5 rounded border border-gray-300 bg-white hover:bg-gray-100 font-semibold text-gray-800 cursor-pointer">Fatura Yükle</button>
+          <button type="button" onclick="openPdfModalFromDrawer()" class="px-3 py-1.5 rounded bg-[#C8102E] hover:bg-[#A30B24] text-white font-semibold cursor-pointer">
+            PDF Önizle
+          </button>
+        </div>
+      </div>
+
+      <!-- Items Table -->
+      <div class="border border-gray-200 rounded-md overflow-hidden">
+        <div class="bg-gray-50 px-3 py-2 border-b border-gray-200 font-bold text-gray-700">Sipariş Kalemleri</div>
+        <table class="w-full text-left">
+          <thead class="bg-gray-50/60 border-b border-gray-200 text-[11px] text-gray-500">
+            <tr>
+              <th class="py-2 px-3">BARKOD</th>
+              <th class="py-2 px-3">MODEL / ÜRÜN</th>
+              <th class="py-2 px-3 text-right">ADET</th>
+              <th class="py-2 px-3 text-right">TUTAR (KDV DAHİL)</th>
+            </tr>
+          </thead>
+          <tbody id="drawerItemsBody" class="divide-y divide-gray-200"></tbody>
+        </table>
+      </div>
+
+      <div class="flex items-center justify-between pt-2 border-t border-gray-200 text-sm font-bold">
+        <span>Genel Toplam:</span>
+        <span id="drawerTotalAmount" class="text-[#C8102E]">0,00 ₺</span>
+      </div>
+    </div>
+
+    <div class="px-6 py-4 border-t border-gray-200 bg-gray-50 flex items-center justify-between gap-3">
+      <button type="button" onclick="closeOrderDrawer()" class="px-4 py-2 rounded border border-gray-300 bg-white text-gray-700 text-xs font-semibold hover:bg-gray-100 cursor-pointer">
+        Kapat
+      </button>
+    </div>
+  </aside>
+
+  <!-- PDF PREVIEW MODAL -->
+  <div id="pdfModal" class="fixed inset-0 bg-black/50 z-[60] hidden items-center justify-center p-4">
+    <div id="pdfModalPrintable" class="bg-white rounded-md shadow-2xl border border-gray-200 w-full max-w-2xl overflow-hidden">
+      <div class="px-6 py-4 bg-gray-900 text-white flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <span class="px-2 py-0.5 rounded bg-[#C8102E] text-white font-bold text-xs">ERHAN DEMO</span>
+          <h3 id="pdfModalTitle" class="text-sm sm:text-base font-bold">Sipariş Formu #10137</h3>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="window.print()" class="px-3 py-1 rounded bg-white/10 hover:bg-white/20 text-xs font-semibold cursor-pointer">
+            Yazdır
+          </button>
+          <button type="button" onclick="closePdfModal()" class="p-1 rounded hover:bg-white/10 text-gray-300 hover:text-white cursor-pointer">✕</button>
+        </div>
+      </div>
+
+      <div class="p-6 space-y-4 text-xs">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-gray-200">
+          <div>
+            <div id="pdfOrderNo" class="font-bold text-sm text-gray-900">SİPARİŞ NO: #10137</div>
+            <div id="pdfOrderDate" class="text-gray-500 mt-0.5">Tarih: -</div>
+          </div>
+          <div class="text-right">
+            <div id="pdfStatus" class="text-gray-600 mt-0.5">Operasyon Durumu: Hazırlanıyor</div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-gray-50 p-3 rounded border border-gray-200">
+          <div>
+            <span class="text-gray-500 block">Müşteri / Cari</span>
+            <strong id="pdfCustomer" class="text-gray-900">-</strong>
+          </div>
+          <div>
+            <span class="text-gray-500 block">Sipariş Temsilcisi</span>
+            <strong id="pdfStaff" class="text-gray-900">-</strong>
+          </div>
+        </div>
+
+        <div class="border border-gray-200 rounded overflow-hidden">
+          <table class="w-full text-left">
+            <thead class="bg-gray-50 border-b border-gray-200 text-[11px] text-gray-600">
+              <tr>
+                <th class="py-2 px-3">BARKOD</th>
+                <th class="py-2 px-3">ÜRÜN / MODEL</th>
+                <th class="py-2 px-3 text-right">ADET</th>
+                <th class="py-2 px-3 text-right">BİRİM FİYAT</th>
+                <th class="py-2 px-3 text-right">SATIR TOPLAMI</th>
+              </tr>
+            </thead>
+            <tbody id="pdfItemsBody" class="divide-y divide-gray-200"></tbody>
+          </table>
+        </div>
+
+        <div class="flex items-center justify-between pt-2 border-t border-gray-200 text-sm font-bold">
+          <span>GENEL TOPLAM:</span>
+          <span id="pdfTotal" class="text-[#C8102E]">0,00 ₺</span>
+        </div>
+      </div>
+
+      <div class="px-6 py-3 bg-gray-50 border-t border-gray-200 flex justify-end">
+        <button type="button" onclick="closePdfModal()" class="px-4 py-1.5 rounded bg-gray-900 hover:bg-black text-white text-xs font-semibold cursor-pointer">
+          Kapat
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const DEFAULT_TODAY = new Date().toLocaleDateString('sv-SE');
+
+    let productCatalog = [];
+    let productsAll = [];
+    let catalogDirty = false;
+
+    let orders = [];
+    let selectedOrderIds = new Set();
+    let activeDrawerOrderId = null;
+    let pendingDekontOrderId = null;
+    let pendingInvoiceOrderId = null;
+    let reportPeriodMode = 'ALL';
+    let appSettings = {
+      defaultVat: 20
+    };
+
+    function extractOrderDateStr(orderDate) {
+      return String(orderDate || '').slice(0, 10);
+    }
+
+    function computeLineTotal(item) {
+      const qty = Number(item.qty || 0);
+      const price = Number(item.price || 0);
+      const discount = Number(item.discount || 0);
+      const vat = Number(item.vat || 0);
+      const netBase = qty * price * (1 - discount / 100);
+      return netBase * (1 + vat / 100);
+    }
+
+    function formatTRY(num) {
+      return new Intl.NumberFormat('tr-TR', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      }).format(Number(num || 0)) + ' ₺';
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      const borderMap = {
+        success: 'border-l-emerald-500',
+        error: 'border-l-[#C8102E]',
+        info: 'border-l-blue-500'
+      };
+      toast.className = `bg-gray-900 text-white border-l-4 ${borderMap[type] || borderMap.info} px-4 py-3 rounded shadow-lg text-xs sm:text-sm font-medium pointer-events-auto transition-all duration-300`;
+      toast.textContent = message;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(8px)';
+        setTimeout(() => toast.remove(), 300);
+      }, 3400);
+    }
+
+    function switchView(viewName) {
+      const need = { 'new-order': 'create_order', 'reporting': 'view_reports', 'settings': 'settings', 'products': 'manage_products' };
+      if (currentUser && ((viewName === 'users' && !isAdmin()) || (need[viewName] && !can(need[viewName])))) {
+        showToast('Bu ekran için yetkiniz yok.', 'error');
+        return;
+      }
+      if (viewName === 'users') loadUsersCache().then(renderUsersView).catch(renderUsersView);
+      if (viewName === 'products') loadProducts().then(renderProductsView).catch(renderProductsView);
+      if (viewName === 'new-order' && catalogDirty) { catalogDirty = false; rebuildOrderLines(); }
+      const views = ['orders', 'new-order', 'reporting', 'home', 'users', 'products', 'settings'];
+      views.forEach(v => {
+        const el = document.getElementById(`view-${v}`);
+        const nav = document.getElementById(`nav-${v}`);
+        if (el) el.classList.add('hidden');
+        if (nav) {
+          nav.classList.remove('nav-item-active');
+          nav.classList.add('text-gray-700');
+        }
+      });
+
+      const activeView = document.getElementById(`view-${viewName}`);
+      const activeNav = document.getElementById(`nav-${viewName}`);
+      if (activeView) activeView.classList.remove('hidden');
+      if (activeNav) {
+        activeNav.classList.add('nav-item-active');
+        activeNav.classList.remove('text-gray-700');
+      }
+
+      const titles = {
+        'orders': ['Sipariş Yönetim Merkezi', 'Siparişleri model, cari veya ID ile arayın; durum, dekont ve fatura işlemlerini yönetin.'],
+        'products': ['Ürünler', 'Marka, barkod ve ürün adı ile yeni ürün ekleyin; ürün listesini yönetin.'],
+        'users': ['Kullanıcı & Yetki Yönetimi', 'Kullanıcı oluşturun; ekran/işlem yetkilerini ve görevlendirme yetkisini belirleyin.'],
+        'new-order': ['Yeni Sipariş Girişi', 'Müşteri ve ürün kalemlerini girerek yeni sipariş oluşturun.'],
+        'reporting': ['Genel Raporlama Merkezi', 'Günlük, haftalık, aylık ve özel tarih aralıklarında cari, personel ve model raporları oluşturun.'],
+        'home': ['ERHAN DEMO · Ana Sayfa', 'Hızlı model/cari araması yapın, yeni sipariş açın veya genel raporlamaya geçin.'],
+        'settings': ['Ayarlar', 'Yeni siparişlerde kullanılacak varsayılan KDV oranını yönetin.']
+      };
+      if (titles[viewName]) {
+        document.getElementById('headerTitle').textContent = titles[viewName][0];
+        document.getElementById('headerSubtitle').textContent = titles[viewName][1];
+      }
+
+      if (viewName === 'new-order' && document.getElementById('newOrderLinesBody').children.length === 0) {
+        addNewOrderLine();
+      }
+      if (viewName === 'orders') {
+        renderOrdersTable();
+      }
+      if (viewName === 'reporting') {
+        renderReportingView();
+      }
+
+      const sidebar = document.getElementById('sidebar');
+      if (window.innerWidth < 1024 && !sidebar.classList.contains('hidden')) {
+        sidebar.classList.add('hidden');
+      }
+    }
+
+    function toggleMobileSidebar() {
+      document.getElementById('sidebar').classList.toggle('hidden');
+    }
+
+    function runHomeQuickSearch() {
+      const q = document.getElementById('homeQuickSearch').value.trim();
+      switchView('orders');
+      const input = document.getElementById('searchInput');
+      input.value = q;
+      handleSearchInput();
+    }
+
+    function getStatusBadge(status) {
+      if (status === 'Hazırlanıyor') {
+        return `<span class="inline-block px-2.5 py-1 rounded text-[11px] font-semibold bg-amber-400 text-gray-900">Hazırlanıyor</span>`;
+      }
+      if (status === 'Sevkiyata Hazır') {
+        return `<span class="inline-block px-2.5 py-1 rounded text-[11px] font-semibold bg-emerald-600 text-white">Sevkiyata Hazır</span>`;
+      }
+      if (status === 'Fatura Bekleniyor') {
+        return `<span class="inline-block px-2.5 py-1 rounded text-[11px] font-semibold bg-blue-600 text-white">Fatura Bekleniyor</span>`;
+      }
+      return `<span class="inline-block px-2.5 py-1 rounded text-[11px] font-semibold bg-gray-200 text-gray-800">${status}</span>`;
+    }
+
+    function setDailyMetricDate(dateStr) {
+      document.getElementById('dailyMetricDate').value = dateStr;
+      updateKPIs();
+    }
+
+    function updateKPIs() {
+      const dateInputEl = document.getElementById('dailyMetricDate');
+      const selectedDay = (dateInputEl && dateInputEl.value) ? dateInputEl.value : DEFAULT_TODAY;
+
+      const dailyOrders = visibleOrders().filter(o => extractOrderDateStr(o.date) === selectedDay);
+      const dailyCount = dailyOrders.length;
+      const dailyVolume = dailyOrders.reduce((acc, o) => acc + Number(o.amount || 0), 0);
+
+      const readyCount = visibleOrders().filter(o => o.status === 'Sevkiyata Hazır').length;
+      const pendingInvoice = visibleOrders().filter(o => o.status === 'Fatura Bekleniyor').length;
+
+      document.getElementById('kpiTotalCount').textContent = `${dailyCount} Adet`;
+      document.getElementById('kpiDailyDateBadge').textContent = `${selectedDay} · Günlük`;
+      document.getElementById('kpiDailyOrdersSub').textContent = `Günlük (${selectedDay}) girilen aktif sipariş adedi`;
+
+      document.getElementById('kpiReadyCount').textContent = `${readyCount} Sipariş`;
+      document.getElementById('kpiPendingInvoiceCount').textContent = `${pendingInvoice} Sipariş`;
+
+      document.getElementById('kpiTotalVolume').textContent = formatTRY(dailyVolume);
+      document.getElementById('kpiDailyVolumeSub').textContent = `Günlük (${selectedDay}) girilen sipariş hacmi`;
+
+      document.getElementById('sidebarBadgeCount').textContent = orders.length;
+      updateHomeLastInfo();
+    }
+
+    function updateHomeLastInfo() {
+      const last = orders.length ? orders.reduce((a, b) => (b.id > a.id ? b : a)) : null;
+      const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+      if (!last) { set('homeLastOrder', '-'); set('homeLastStatus', '-'); set('homeLastAmount', '-'); return; }
+      set('homeLastOrder', `#${last.id} · ${last.customer.slice(0, 22)}${last.customer.length > 22 ? '...' : ''}`);
+      set('homeLastStatus', last.status);
+      set('homeLastAmount', formatTRY(last.amount));
+    }
+
+    function handleSearchInput() {
+      const inputEl = document.getElementById('searchInput');
+      const clearBtn = document.getElementById('clearSearchBtn');
+      if (inputEl.value.trim().length > 0) {
+        clearBtn.classList.remove('hidden');
+      } else {
+        clearBtn.classList.add('hidden');
+      }
+      syncQuickChipHighlight(inputEl.value.trim());
+      renderOrdersTable();
+    }
+
+    function applyQuickModelFilter(modelQuery) {
+      const inputEl = document.getElementById('searchInput');
+      inputEl.value = modelQuery;
+      handleSearchInput();
+    }
+
+    function clearSearchInput() {
+      const inputEl = document.getElementById('searchInput');
+      inputEl.value = '';
+      handleSearchInput();
+      inputEl.focus();
+    }
+
+    function renderModelChips() {
+      const el = byId('modelChips'); if (!el) return;
+      const brands = [...new Set(productsAll.filter(p => p.active).map(p => p.brand))].sort((a, b) => a.localeCompare(b, 'tr'));
+      el.innerHTML = [''].concat(brands).map(b =>
+        `<button type="button" onclick="applyQuickModelFilter(this.dataset.modelChip)" data-model-chip="${esc(b)}" class="model-chip px-2.5 py-1 rounded-full text-[11px] font-medium border border-gray-200 bg-gray-50 text-gray-700 cursor-pointer">${b ? esc(b) : 'Tüm Markalar'}</button>`).join('');
+      syncQuickChipHighlight(byId('searchInput').value.trim());
+    }
+
+    function syncQuickChipHighlight(currentVal) {
+      const normalized = currentVal.toLowerCase();
+      document.querySelectorAll('.model-chip').forEach(chip => {
+        const chipVal = (chip.getAttribute('data-model-chip') || '').toLowerCase();
+        const isActive = chipVal === normalized;
+        if (isActive) {
+          chip.className = 'model-chip px-2.5 py-1 rounded-full text-[11px] font-semibold border border-[#C8102E] bg-[#FFF5F6] text-[#C8102E] transition cursor-pointer';
+        } else {
+          chip.className = 'model-chip px-2.5 py-1 rounded-full text-[11px] font-medium border border-gray-200 bg-gray-50 hover:bg-gray-100 text-gray-700 transition cursor-pointer';
+        }
+      });
+    }
+
+    function renderOrdersTable() {
+      const rawQuery = document.getElementById('searchInput').value.trim();
+      const query = rawQuery.toLowerCase();
+      const statusFilter = document.getElementById('filterStatus').value;
+      const staffFilter = document.getElementById('filterStaff').value;
+
+      const matchedItemsByOrder = new Map();
+
+      const filtered = visibleOrders().filter(o => {
+        const matchedItems = query
+          ? o.items.filter(item =>
+              item.name.toLowerCase().includes(query) ||
+              item.sku.toLowerCase().includes(query)
+            )
+          : [];
+
+        if (matchedItems.length > 0) {
+          matchedItemsByOrder.set(o.id, matchedItems);
+        }
+
+        const matchesOrderHeader = !query ||
+          o.customer.toLowerCase().includes(query) ||
+          String(o.id).includes(query) ||
+          o.staff.toLowerCase().includes(query);
+
+        const matchesQuery = !query || matchesOrderHeader || matchedItems.length > 0;
+        const matchesStatus = statusFilter === 'ALL' || o.status === statusFilter;
+        const matchesStaff = staffFilter === 'ALL' || o.staff === staffFilter;
+        return matchesQuery && matchesStatus && matchesStaff && matchesAssignee(o);
+      });
+
+      const bannerEl = document.getElementById('modelMatchBanner');
+      if (query.length > 0) {
+        bannerEl.classList.remove('hidden');
+        const uniqueFirms = [...new Set(filtered.map(o => o.customer))];
+        let totalMatchedUnits = 0;
+        filtered.forEach(o => {
+          const mItems = matchedItemsByOrder.get(o.id) || [];
+          mItems.forEach(it => { totalMatchedUnits += Number(it.qty || 0); });
+        });
+
+        const headlineEl = document.getElementById('matchSummaryHeadline');
+        if (filtered.length === 0) {
+          headlineEl.textContent = `"${rawQuery}" araması için eşleşen sipariş veya cari bulunamadı.`;
+        } else if (totalMatchedUnits > 0) {
+          headlineEl.textContent = `"${rawQuery}" modeli ${uniqueFirms.length} farklı caride, ${filtered.length} siparişte (Toplam ${totalMatchedUnits} Adet) bulundu:`;
+        } else {
+          headlineEl.textContent = `"${rawQuery}" aramasıyla ${uniqueFirms.length} farklı caride toplam ${filtered.length} sipariş eşleşti:`;
+        }
+
+        const firmsListEl = document.getElementById('matchFirmsList');
+        if (uniqueFirms.length > 0) {
+          firmsListEl.innerHTML = uniqueFirms.map(firm => {
+            const firmOrders = filtered.filter(o => o.customer === firm);
+            const firmUnits = firmOrders.reduce((sum, o) => {
+              const mItems = matchedItemsByOrder.get(o.id) || [];
+              return sum + mItems.reduce((s, it) => s + Number(it.qty || 0), 0);
+            }, 0);
+            const unitSuffix = firmUnits > 0 ? ` · ${firmUnits} Adet` : ` · ${firmOrders.length} Sipariş`;
+            return `<button type="button" onclick="applyQuickModelFilter(${JSON.stringify(firm)})" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-white hover:bg-red-50 border border-[#F5C2C7] text-gray-800 font-semibold text-[11px] cursor-pointer">
+              <span class="w-1.5 h-1.5 rounded-full bg-[#C8102E]"></span>
+              ${firm}<span class="text-[#C8102E] font-bold">${unitSuffix}</span>
+            </button>`;
+          }).join('');
+        } else {
+          firmsListEl.innerHTML = `<span class="text-gray-500 text-[11px]">Farklı bir model adı, SKU kodu veya cari unvanı deneyebilirsiniz.</span>`;
+        }
+      } else {
+        bannerEl.classList.add('hidden');
+      }
+
+      const tbody = document.getElementById('ordersTableBody');
+      tbody.innerHTML = '';
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="9" class="py-10 text-center text-gray-500 text-xs">Arama veya filtre kriterlerine uygun sipariş kaydı bulunamadı.</td></tr>`;
+      } else {
+        filtered.forEach(order => {
+          const matchedItems = matchedItemsByOrder.get(order.id) || [];
+          const tr = document.createElement('tr');
+          tr.className = 'hover:bg-red-50/30 transition group';
+
+          const matchedModelBadgesHtml = matchedItems.length > 0
+            ? `<div class="mt-1.5 flex flex-wrap gap-1">
+                ${matchedItems.map(it => `
+                  <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[#FFF5F6] text-[#C8102E] border border-[#F5C2C7] text-[11px] font-semibold">
+                    <span>${it.name}</span>
+                    <span class="font-mono text-[10px] text-slate-600">[${it.sku}]</span>
+                    <span class="text-gray-900">(${it.qty} Adet)</span>
+                  </span>
+                `).join('')}
+              </div>`
+            : '';
+
+          tr.innerHTML = `
+            <td class="py-3 px-3 font-semibold text-gray-800">${order.id}</td>
+            <td class="py-3 px-3 text-gray-500 whitespace-nowrap text-xs">${order.date}</td>
+            <td class="py-3 px-3 max-w-md">
+              <button type="button" onclick="openOrderDrawer(${order.id})" class="font-medium text-gray-900 hover:text-[#C8102E] text-left truncate block max-w-full cursor-pointer" title="${order.customer}">${order.customer}</button>
+              ${matchedModelBadgesHtml}
+            </td>
+            <td class="py-3 px-3 text-right font-semibold text-gray-900 whitespace-nowrap">${formatTRY(order.amount)}</td>
+            <td class="py-3 px-3 text-gray-700 whitespace-nowrap">${order.staff}${assigneeBadge(order)}</td>
+            <td class="py-3 px-3 text-center whitespace-nowrap">${getStatusBadge(order.status)}</td>
+            <td class="py-3 px-3 text-center">
+              ${order.dekont
+                ? `<button type="button" onclick="triggerDekontUploadForOrder(${order.id})" title="Dekont Yüklü - Değiştirmek için tıklayın" class="inline-flex items-center gap-1 px-2 py-1 rounded bg-emerald-50 text-emerald-700 hover:bg-emerald-100 text-[11px] font-semibold cursor-pointer">✓ Yüklü</button>`
+                : `<button type="button" onclick="triggerDekontUploadForOrder(${order.id})" title="Dekont Ekle" class="inline-flex items-center gap-1 px-2 py-1 rounded border border-gray-300 bg-white hover:bg-red-50 hover:text-[#C8102E] text-gray-600 text-[11px] font-medium cursor-pointer">+ Ekle</button>`
+              }
+            </td>
+            <td class="py-3 px-3 text-center">
+              ${order.invoice
+                ? `<button type="button" onclick="downloadOrderInvoice(${order.id})" title="Fatura İndir" class="inline-flex items-center justify-center px-2 py-1 rounded bg-blue-50 text-blue-700 hover:bg-blue-100 text-[11px] font-semibold cursor-pointer">İndir</button>`
+                : (can('dekont_invoice') ? `<button type="button" onclick="triggerInvoiceUploadForOrder(${order.id})" title="Fatura Yükle" class="px-2 py-1 rounded border border-gray-300 bg-white hover:bg-gray-100 text-gray-700 text-[11px] font-medium cursor-pointer">+ Ekle</button>` : `<span class="text-gray-300">-</span>`)
+              }
+            </td>
+            <td class="py-3 px-3 text-right whitespace-nowrap">
+              <div class="inline-flex items-center gap-1.5">
+                <button type="button" onclick="openOrderDrawer(${order.id})" class="px-2 py-1 rounded border border-gray-300 bg-white hover:bg-gray-100 text-gray-700 text-[11px] font-medium cursor-pointer">
+                  Düzenle
+                </button>
+                <button type="button" onclick="openPdfModal(${order.id})" class="px-2 py-1 rounded bg-[#C8102E] hover:bg-[#A30B24] text-white text-[11px] font-bold cursor-pointer">
+                  PDF
+                </button>
+              </div>
+            </td>
+          `;
+          tbody.appendChild(tr);
+        });
+      }
+
+      const filteredSum = filtered.reduce((acc, o) => acc + Number(o.amount || 0), 0);
+      document.getElementById('visibleRowCount').textContent = filtered.length;
+      document.getElementById('filteredTotalAmount').textContent = formatTRY(filteredSum);
+      updateKPIs();
+    }
+
+    function resetFilters() {
+      document.getElementById('searchInput').value = '';
+      document.getElementById('clearSearchBtn').classList.add('hidden');
+      syncQuickChipHighlight('');
+      document.getElementById('filterStatus').value = 'ALL';
+      document.getElementById('filterStaff').value = 'ALL';
+      document.getElementById('filterAssignee').value = 'ALL';
+      renderOrdersTable();
+    }
+
+    // REPORTING MODULE
+    function setReportPeriod(mode) {
+      reportPeriodMode = mode;
+      const refDay = (document.getElementById('dailyMetricDate') && document.getElementById('dailyMetricDate').value) || DEFAULT_TODAY;
+      const baseDate = new Date(refDay + 'T00:00:00');
+
+      const toIso = (d) => d.toISOString().slice(0, 10);
+
+      if (mode === 'DAILY') {
+        document.getElementById('reportStartDate').value = refDay;
+        document.getElementById('reportEndDate').value = refDay;
+      } else if (mode === 'WEEKLY') {
+        const start = new Date(baseDate);
+        start.setDate(baseDate.getDate() - 6);
+        document.getElementById('reportStartDate').value = toIso(start);
+        document.getElementById('reportEndDate').value = refDay;
+      } else if (mode === 'MONTHLY') {
+        const start = new Date(baseDate.getFullYear(), baseDate.getMonth(), 1);
+        document.getElementById('reportStartDate').value = toIso(start);
+        document.getElementById('reportEndDate').value = refDay;
+      } else if (mode === 'ALL') {
+        const ds = orders.map(o => o.date.slice(0, 10)).sort();
+        document.getElementById('reportStartDate').value = ds[0] || refDay;
+        document.getElementById('reportEndDate').value = [DEFAULT_TODAY, ds[ds.length - 1] || ''].sort().pop();
+      }
+
+      syncReportPeriodButtons();
+      renderReportingView();
+    }
+
+    function onCustomDateChange() {
+      reportPeriodMode = 'CUSTOM';
+      syncReportPeriodButtons();
+      renderReportingView();
+    }
+
+    function syncReportPeriodButtons() {
+      document.querySelectorAll('.report-period-btn').forEach(btn => {
+        const mode = btn.getAttribute('data-period-btn');
+        if (mode === reportPeriodMode) {
+          btn.className = 'report-period-btn px-3 py-1.5 rounded text-xs font-semibold border border-[#C8102E] bg-[#FFF5F6] text-[#C8102E] cursor-pointer';
+        } else {
+          btn.className = 'report-period-btn px-3 py-1.5 rounded text-xs font-semibold border border-gray-200 bg-gray-50 text-gray-700 hover:bg-gray-100 cursor-pointer';
+        }
+      });
+    }
+
+    function getFilteredReportOrders() {
+      const startDate = document.getElementById('reportStartDate').value;
+      const endDate = document.getElementById('reportEndDate').value;
+      const statusVal = document.getElementById('reportFilterStatus').value;
+      const staffVal = document.getElementById('reportFilterStaff').value;
+      const custQuery = document.getElementById('reportFilterCustomer').value.trim().toLowerCase();
+      const modelQuery = document.getElementById('reportFilterModel').value.trim().toLowerCase();
+
+      return visibleOrders().filter(o => {
+        const dayStr = extractOrderDateStr(o.date);
+        if (startDate && dayStr < startDate) return false;
+        if (endDate && dayStr > endDate) return false;
+        if (statusVal !== 'ALL' && o.status !== statusVal) return false;
+        if (staffVal !== 'ALL' && o.staff !== staffVal) return false;
+        if (custQuery && !o.customer.toLowerCase().includes(custQuery)) return false;
+        if (modelQuery) {
+          const hasItem = o.items.some(it =>
+            it.name.toLowerCase().includes(modelQuery) ||
+            it.sku.toLowerCase().includes(modelQuery)
+          );
+          if (!hasItem) return false;
+        }
+        return true;
+      });
+    }
+
+    function renderReportingView() {
+      const repOrders = getFilteredReportOrders();
+      const startDate = document.getElementById('reportStartDate').value || '-';
+      const endDate = document.getElementById('reportEndDate').value || '-';
+
+      document.getElementById('reportPeriodCaption').textContent =
+        `Tarih Aralığı: ${startDate} — ${endDate} · Toplam ${repOrders.length} sipariş inceleniyor.`;
+
+      const totalVolume = repOrders.reduce((s, o) => s + Number(o.amount || 0), 0);
+      const readyOrders = repOrders.filter(o => o.status === 'Sevkiyata Hazır');
+      const readyVolume = readyOrders.reduce((s, o) => s + Number(o.amount || 0), 0);
+      const uniqueCustomers = new Set(repOrders.map(o => o.customer));
+      const avgOrder = repOrders.length > 0 ? totalVolume / repOrders.length : 0;
+
+      let totalUnits = 0;
+      const modelMap = new Map();
+      const modelQuery = document.getElementById('reportFilterModel').value.trim().toLowerCase();
+
+      repOrders.forEach(o => {
+        o.items.forEach(it => {
+          if (modelQuery && !it.name.toLowerCase().includes(modelQuery) && !it.sku.toLowerCase().includes(modelQuery)) {
+            return;
+          }
+          const qty = Number(it.qty || 0);
+          const lineAmt = computeLineTotal(it);
+          totalUnits += qty;
+          const prev = modelMap.get(it.sku) || { sku: it.sku, name: it.name, qty: 0, total: 0 };
+          prev.qty += qty;
+          prev.total += lineAmt;
+          modelMap.set(it.sku, prev);
+        });
+      });
+
+      const dekontCount = repOrders.filter(o => o.dekont).length;
+      const invoiceCount = repOrders.filter(o => o.invoice).length;
+
+      document.getElementById('repKpiOrderCount').textContent = `${repOrders.length} Sipariş`;
+      document.getElementById('repKpiUniqueCustomers').textContent = `${uniqueCustomers.size} farklı cari / müşteri`;
+      document.getElementById('repKpiTotalVolume').textContent = formatTRY(totalVolume);
+      document.getElementById('repKpiAvgOrder').textContent = `Ortalama sipariş: ${formatTRY(avgOrder)}`;
+      document.getElementById('repKpiReadyVolume').textContent = formatTRY(readyVolume);
+      document.getElementById('repKpiReadyCount').textContent = `${readyOrders.length} / ${repOrders.length} sipariş sevkiyata hazır`;
+      document.getElementById('repKpiTotalUnits').textContent = `${totalUnits} Adet`;
+      document.getElementById('repKpiDekontInvoice').textContent = `Dekontlu: ${dekontCount} · Faturalı: ${invoiceCount}`;
+
+      // Customer breakdown
+      const custMap = new Map();
+      repOrders.forEach(o => {
+        const cur = custMap.get(o.customer) || { customer: o.customer, count: 0, ready: 0, volume: 0 };
+        cur.count += 1;
+        if (o.status === 'Sevkiyata Hazır') cur.ready += 1;
+        cur.volume += Number(o.amount || 0);
+        custMap.set(o.customer, cur);
+      });
+      const custRows = [...custMap.values()].sort((a, b) => b.volume - a.volume);
+      document.getElementById('repCustomerRowBadge').textContent = `${custRows.length} Cari`;
+      document.getElementById('repCustomerTableBody').innerHTML = custRows.length === 0
+        ? `<tr><td colspan="4" class="py-8 text-center text-gray-500">Seçili kriterlere uygun cari verisi yok.</td></tr>`
+        : custRows.map(r => `
+          <tr>
+            <td class="py-2.5 px-3 font-medium text-gray-900">${r.customer}</td>
+            <td class="py-2.5 px-3 text-center font-semibold">${r.count}</td>
+            <td class="py-2.5 px-3 text-center text-emerald-700 font-semibold">${r.ready}/${r.count}</td>
+            <td class="py-2.5 px-3 text-right font-bold text-gray-900">${formatTRY(r.volume)}</td>
+          </tr>
+        `).join('');
+
+      // Staff breakdown
+      const staffMap = new Map();
+      repOrders.forEach(o => {
+        const cur = staffMap.get(o.staff) || { staff: o.staff, count: 0, volume: 0 };
+        cur.count += 1;
+        cur.volume += Number(o.amount || 0);
+        staffMap.set(o.staff, cur);
+      });
+      const staffRows = [...staffMap.values()].sort((a, b) => b.volume - a.volume);
+      document.getElementById('repStaffList').innerHTML = staffRows.length === 0
+        ? `<div class="text-center text-gray-500 py-6">Personel verisi bulunamadı.</div>`
+        : staffRows.map(s => {
+          const pct = totalVolume > 0 ? Math.min(100, Math.round((s.volume / totalVolume) * 100)) : 0;
+          return `
+            <div class="p-3 rounded border border-gray-200 bg-gray-50/60 space-y-1.5">
+              <div class="flex items-center justify-between font-bold text-gray-800">
+                <span>${s.staff}</span>
+                <span>${formatTRY(s.volume)}</span>
+              </div>
+              <div class="w-full h-2 bg-gray-200 rounded-full overflow-hidden">
+                <div class="h-full bg-[#C8102E]" style="width:${pct}%"></div>
+              </div>
+              <div class="flex justify-between text-[11px] text-gray-500">
+                <span>${s.count} Sipariş</span>
+                <span>Hacim Payı: %${pct}</span>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+      // Model breakdown
+      const modelRows = [...modelMap.values()].sort((a, b) => b.total - a.total);
+      document.getElementById('repModelTableBody').innerHTML = modelRows.length === 0
+        ? `<tr><td colspan="4" class="py-8 text-center text-gray-500">Model satırı bulunamadı.</td></tr>`
+        : modelRows.map(m => `
+          <tr>
+            <td class="py-2.5 px-3 font-mono text-gray-600">${m.sku}</td>
+            <td class="py-2.5 px-3 font-medium text-gray-900">${m.name}</td>
+            <td class="py-2.5 px-3 text-right font-semibold">${m.qty}</td>
+            <td class="py-2.5 px-3 text-right font-bold text-gray-900">${formatTRY(m.total)}</td>
+          </tr>
+        `).join('');
+
+      // Orders summary list
+      document.getElementById('repOrdersTableBody').innerHTML = repOrders.length === 0
+        ? `<tr><td colspan="4" class="py-8 text-center text-gray-500">Sipariş bulunamadı.</td></tr>`
+        : repOrders.map(o => `
+          <tr>
+            <td class="py-2.5 px-3 whitespace-nowrap">
+              <div class="font-bold text-gray-900">#${o.id}</div>
+              <div class="text-[11px] text-gray-500">${o.date}</div>
+            </td>
+            <td class="py-2.5 px-3 font-medium text-gray-800">${o.customer}</td>
+            <td class="py-2.5 px-3 text-center">${getStatusBadge(o.status)}</td>
+            <td class="py-2.5 px-3 text-right font-bold text-gray-900 whitespace-nowrap">${formatTRY(o.amount)}</td>
+          </tr>
+        `).join('');
+    }
+
+    function exportReportCsv() {
+      const repOrders = getFilteredReportOrders();
+      const header = ['Siparis ID', 'Tarih', 'Musteri', 'Personel', 'Operasyon Durumu', 'Tutar (TL)'];
+      const lines = [header.join(';')];
+      repOrders.forEach(o => {
+        lines.push([
+          o.id,
+          `"${o.date}"`,
+          `"${o.customer}"`,
+          `"${o.staff}"`,
+          `"${o.status}"`,
+          Number(o.amount || 0).toFixed(2).replace('.', ',')
+        ].join(';'));
+      });
+      const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `ERHAN_DEMO_Genel_Rapor_${document.getElementById('reportStartDate').value}_${document.getElementById('reportEndDate').value}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Genel rapor CSV dosyası indirildi.', 'success');
+    }
+
+    // Dekont & Fatura Actions
+    function triggerDekontUploadForOrder(orderId) {
+      if (!can('dekont_invoice')) { showToast('Dekont/fatura işlemleri için yetkiniz yok.', 'error'); return; }
+      pendingDekontOrderId = orderId;
+      document.getElementById('hiddenDekontInput').value = '';
+      document.getElementById('hiddenDekontInput').click();
+    }
+
+    async function handleHiddenDekontFile(event) {
+      const input = event.target, file = input.files && input.files[0];
+      if (!file || !pendingDekontOrderId) return;
+      const id = pendingDekontOrderId; pendingDekontOrderId = null;
+      const fd = new FormData(); fd.append('id', id); fd.append('file', file);
+      try {
+        const d = await api('dekont_upload', { method: 'POST', form: fd });
+        const i = orders.findIndex(o => o.id === id); if (i > -1) orders[i] = d.order;
+        renderOrdersTable();
+        if (activeDrawerOrderId === id) openOrderDrawer(id);
+        showToast(`#${id} siparişi için "${file.name}" dekontu kaydedildi.`, 'success');
+      } catch (err) { showToast(err.message, 'error'); }
+      input.value = '';
+    }
+
+    function downloadOrderInvoice(orderId) {
+      window.location.href = 'api.php?a=invoice&id=' + orderId;
+    }
+
+    function triggerInvoiceUploadForOrder(orderId) {
+      if (!can('dekont_invoice')) { showToast('Fatura işlemleri için yetkiniz yok.', 'error'); return; }
+      pendingInvoiceOrderId = orderId;
+      byId('hiddenInvoiceInput').value = '';
+      byId('hiddenInvoiceInput').click();
+    }
+
+    async function handleHiddenInvoiceFile(event) {
+      const input = event.target, file = input.files && input.files[0];
+      if (!file || !pendingInvoiceOrderId) return;
+      const id = pendingInvoiceOrderId; pendingInvoiceOrderId = null;
+      const fd = new FormData(); fd.append('id', id); fd.append('file', file);
+      try {
+        const d = await api('invoice_upload', { method: 'POST', form: fd });
+        const i = orders.findIndex(o => o.id === id); if (i > -1) orders[i] = d.order;
+        renderOrdersTable();
+        if (activeDrawerOrderId === id) openOrderDrawer(id);
+        showToast(`#${id} siparişi için "${file.name}" faturası kaydedildi.`, 'success');
+      } catch (err) { showToast(err.message, 'error'); }
+      input.value = '';
+    }
+
+    async function removeInvoice(orderId) {
+      if (!confirm(`#${orderId} siparişine yüklenen fatura kaldırılsın mı?`)) return;
+      try {
+        const d = await api('invoice_delete', { method: 'POST', body: { id: orderId } });
+        const i = orders.findIndex(o => o.id === orderId); if (i > -1) orders[i] = d.order;
+        renderOrdersTable();
+        if (activeDrawerOrderId === orderId) openOrderDrawer(orderId);
+        showToast(`#${orderId} siparişinin faturası kaldırıldı.`, 'info');
+      } catch (err) { showToast(err.message, 'error'); }
+    }
+
+    // Drawer Operations
+    function openOrderDrawer(id) {
+      const order = orders.find(o => o.id === id);
+      if (!order) return;
+      activeDrawerOrderId = id;
+
+      document.getElementById('drawerOrderId').textContent = `#${order.id}`;
+      document.getElementById('drawerOrderDate').textContent = order.date;
+      document.getElementById('drawerCustomerName').textContent = order.customer;
+      document.getElementById('drawerStaff').textContent = order.staff;
+      document.getElementById('drawerCurrentStatusLabel').textContent = order.status;
+      document.getElementById('drawerStatusSelect').value = order.status;
+      document.getElementById('drawerTotalAmount').textContent = formatTRY(order.amount);
+      document.getElementById('drawerDekontStatusText').innerHTML = (order.dekont
+        ? `Dekont yüklü · <a href="api.php?a=dekont&id=${order.id}" target="_blank" rel="noopener" class="text-[#C8102E] font-semibold underline">Görüntüle</a>`
+        : 'Henüz dekont yüklenmedi') + '<br>' + (order.invoice
+        ? `Fatura yüklü · <a href="api.php?a=invoice&id=${order.id}" class="text-[#C8102E] font-semibold underline">İndir</a>` + (can('dekont_invoice') ? ` · <button type="button" onclick="removeInvoice(${order.id})" class="text-gray-500 underline cursor-pointer">Kaldır</button>` : '')
+        : 'Henüz fatura yüklenmedi');
+
+      const itemsBody = document.getElementById('drawerItemsBody');
+      itemsBody.innerHTML = order.items.map(item => `
+        <tr>
+          <td class="py-2 px-3 font-mono text-gray-600">${item.sku}</td>
+          <td class="py-2 px-3 font-medium text-gray-900">${item.name}</td>
+          <td class="py-2 px-3 text-right">${item.qty}</td>
+          <td class="py-2 px-3 text-right font-semibold">${formatTRY(computeLineTotal(item))}</td>
+        </tr>
+      `).join('');
+
+      populateAssignSelect(order);
+      document.getElementById('orderDrawerBackdrop').classList.remove('hidden');
+      document.getElementById('orderDrawer').classList.remove('hidden');
+      document.getElementById('orderDrawer').classList.add('flex');
+    }
+
+    function closeOrderDrawer() {
+      document.getElementById('orderDrawerBackdrop').classList.add('hidden');
+      document.getElementById('orderDrawer').classList.add('hidden');
+      document.getElementById('orderDrawer').classList.remove('flex');
+      activeDrawerOrderId = null;
+    }
+
+    async function updateOrderStatusFromDrawer() {
+      if (!activeDrawerOrderId) return;
+      const order = orders.find(o => o.id === activeDrawerOrderId);
+      if (!order) return;
+      if (!can('change_status')) { document.getElementById('drawerStatusSelect').value = order.status; showToast('Durum değiştirme yetkiniz yok.', 'error'); return; }
+      const sel = document.getElementById('drawerStatusSelect'), prev = order.status;
+      try { Object.assign(order, (await api('order_update', { method: 'POST', body: { id: order.id, status: sel.value } })).order); }
+      catch (err) { sel.value = prev; showToast(err.message, 'error'); return; }
+      document.getElementById('drawerCurrentStatusLabel').textContent = order.status;
+      renderOrdersTable();
+      showToast(`#${order.id} sipariş durumu "${order.status}" olarak güncellendi.`, 'info');
+    }
+
+    // PDF Modal
+    function openPdfModal(id) {
+      const order = orders.find(o => o.id === id);
+      if (!order) return;
+      document.getElementById('pdfModalTitle').textContent = `Sipariş Formu #${order.id}`;
+      document.getElementById('pdfOrderNo').textContent = `SİPARİŞ NO: #${order.id}`;
+      document.getElementById('pdfOrderDate').textContent = `Tarih: ${order.date}`;
+      document.getElementById('pdfCustomer').textContent = order.customer;
+      document.getElementById('pdfStaff').textContent = `Temsilci: ${order.staff}`;
+      document.getElementById('pdfStatus').textContent = `Operasyon Durumu: ${order.status}`;
+      document.getElementById('pdfTotal').textContent = formatTRY(order.amount);
+
+      document.getElementById('pdfItemsBody').innerHTML = order.items.map(item => `
+        <tr>
+          <td class="py-2 px-3 font-mono">${item.sku}</td>
+          <td class="py-2 px-3">${item.name}</td>
+          <td class="py-2 px-3 text-right">${item.qty}</td>
+          <td class="py-2 px-3 text-right">${formatTRY(item.price)}</td>
+          <td class="py-2 px-3 text-right font-semibold">${formatTRY(computeLineTotal(item))}</td>
+        </tr>
+      `).join('');
+
+      document.getElementById('pdfModal').classList.remove('hidden');
+      document.getElementById('pdfModal').classList.add('flex');
+    }
+
+    function openPdfModalFromDrawer() {
+      if (activeDrawerOrderId) openPdfModal(activeDrawerOrderId);
+    }
+
+    function closePdfModal() {
+      document.getElementById('pdfModal').classList.add('hidden');
+      document.getElementById('pdfModal').classList.remove('flex');
+    }
+
+    // New Order Form Line Items Logic
+    function getEffectiveVatRate(catalogVat) {
+      const configuredVat = Number(appSettings && appSettings.defaultVat);
+      if (!isNaN(configuredVat) && configuredVat >= 0) {
+        return configuredVat;
+      }
+      return Number(catalogVat || 20);
+    }
+
+    function computeLineBreakdown(grossInclUnitPrice, qty, vatRate) {
+      const safeQty = Math.max(0, Number(qty || 0));
+      const safeGrossUnit = Math.max(0, Number(grossInclUnitPrice || 0));
+      const safeVatRate = Math.max(0, Number(vatRate || 0));
+      const divisor = 1 + (safeVatRate / 100);
+
+      const netUnitPrice = divisor > 0 ? (safeGrossUnit / divisor) : safeGrossUnit;
+      const lineGrossTotal = safeGrossUnit * safeQty;
+      const lineNetTotal = netUnitPrice * safeQty;
+      const lineVatTotal = lineGrossTotal - lineNetTotal;
+
+      return {
+        qty: safeQty,
+        vatRate: safeVatRate,
+        grossInclUnitPrice: safeGrossUnit,
+        netUnitPrice,
+        lineNetTotal,
+        lineVatTotal,
+        lineGrossTotal
+      };
+    }
+
+    function addNewOrderLine() {
+      const tbody = document.getElementById('newOrderLinesBody');
+      const tr = document.createElement('tr');
+      const defaultItem = productCatalog.length ? productCatalog[tbody.children.length % productCatalog.length] : { sku: '', name: '', price: 0, vat: appSettings.defaultVat };
+      const vatRate = getEffectiveVatRate(defaultItem.vat);
+      const defaultGrossInclUnitPrice = Number((Number(defaultItem.price || 0) * (1 + vatRate / 100)).toFixed(2));
+
+      tr.innerHTML = `
+        <td class="py-2 px-3">
+          <select onchange="onCatalogSelect(this)" class="line-sku w-full px-2 py-1.5 border border-gray-300 rounded bg-white font-mono text-xs focus:outline-none focus:border-[#C8102E]">
+            ${!productCatalog.length ? '<option value="">Ürün yok — önce Ürünler sekmesinden ekleyin</option>' : ''}${productCatalog.map(p => `<option value="${p.sku}" ${p.sku === defaultItem.sku ? 'selected' : ''}>${p.sku}</option>`).join('')}
+          </select>
+        </td>
+        <td class="py-2 px-3">
+          <input type="text" class="line-name w-full px-2 py-1.5 border border-gray-300 rounded text-xs focus:outline-none focus:border-[#C8102E]" value="${esc(defaultItem.name)}" required />
+        </td>
+        <td class="py-2 px-3">
+          <input type="number" min="1" step="1" value="1" oninput="recalculateNewOrderTotals()" class="line-qty w-full px-2 py-1.5 border border-gray-300 rounded text-right text-xs focus:outline-none focus:border-[#C8102E]" required />
+        </td>
+        <td class="py-2 px-3">
+          <input type="number" step="0.01" min="0" value="${defaultGrossInclUnitPrice.toFixed(2)}" oninput="recalculateNewOrderTotals()" title="KDV Dahil Birim Fiyatı doğrudan girin" class="line-gross-unit w-full px-2 py-1.5 border border-gray-300 bg-white rounded text-right text-xs font-semibold text-gray-900 focus:outline-none focus:border-[#C8102E]" required />
+        </td>
+        <td class="py-2 px-3">
+          <div class="relative flex items-center">
+            <input type="text" readonly tabindex="-1" aria-readonly="true" value="0,00 ₺" title="Kilitli alan: KDV Dahil Birim Fiyat / (1 + KDV Oranı)" class="line-net-unit w-full px-2 py-1.5 pr-6 border border-gray-200 bg-gray-100 text-gray-600 rounded text-right text-xs font-medium cursor-not-allowed select-none" />
+            <span class="pointer-events-none absolute right-2 text-[10px] text-gray-400" title="Kilitli">🔒</span>
+          </div>
+        </td>
+        <td class="py-2 px-3 text-center">
+          <div class="inline-flex items-center justify-center gap-1 px-2 py-1.5 rounded border border-gray-200 bg-gray-100 text-gray-600 font-semibold text-xs cursor-not-allowed select-none" title="Kilitli KDV Oranı">
+            <span class="line-vat-text">%${vatRate}</span>
+            <span class="text-[10px] text-gray-400">🔒</span>
+            <input type="hidden" class="line-vat" value="${vatRate}" />
+          </div>
+        </td>
+        <td class="py-2 px-3 text-right font-bold text-gray-900 line-total whitespace-nowrap">0,00 ₺</td>
+        <td class="py-2 px-3 text-center">
+          <button type="button" onclick="removeOrderLine(this)" title="Satırı Sil" class="text-gray-400 hover:text-red-600 p-1 cursor-pointer">✕</button>
+        </td>
+      `;
+      tbody.appendChild(tr);
+      recalculateNewOrderTotals();
+    }
+
+    function onCatalogSelect(selectEl) {
+      const found = productCatalog.find(p => p.sku === selectEl.value);
+      if (!found) return;
+      const row = selectEl.closest('tr');
+      const vatRate = getEffectiveVatRate(found.vat);
+      const suggestedGrossInclUnitPrice = Number((Number(found.price || 0) * (1 + vatRate / 100)).toFixed(2));
+
+      row.querySelector('.line-name').value = found.name;
+      row.querySelector('.line-gross-unit').value = suggestedGrossInclUnitPrice.toFixed(2);
+      row.querySelector('.line-vat').value = vatRate;
+      row.querySelector('.line-vat-text').textContent = `%${vatRate}`;
+      recalculateNewOrderTotals();
+    }
+
+    function removeOrderLine(btn) {
+      const tbody = document.getElementById('newOrderLinesBody');
+      if (tbody.children.length <= 1) {
+        showToast('Siparişte en az bir ürün satırı bulunmalıdır.', 'error');
+        return;
+      }
+      btn.closest('tr').remove();
+      recalculateNewOrderTotals();
+    }
+
+    function recalculateNewOrderTotals() {
+      const rows = document.querySelectorAll('#newOrderLinesBody tr');
+      let totalNetAmount = 0;
+      let totalVatAmount = 0;
+      let totalGrossAmount = 0;
+
+      rows.forEach(row => {
+        const qty = parseFloat(row.querySelector('.line-qty').value) || 0;
+        const grossInclUnitPrice = parseFloat(row.querySelector('.line-gross-unit').value) || 0;
+        const vatRate = parseFloat(row.querySelector('.line-vat').value);
+        const effectiveVat = isNaN(vatRate) ? getEffectiveVatRate(20) : vatRate;
+
+        const breakdown = computeLineBreakdown(grossInclUnitPrice, qty, effectiveVat);
+
+        row.querySelector('.line-net-unit').value = formatTRY(breakdown.netUnitPrice);
+        row.querySelector('.line-vat-text').textContent = `%${breakdown.vatRate}`;
+        row.querySelector('.line-total').textContent = formatTRY(breakdown.lineGrossTotal);
+
+        totalNetAmount += breakdown.lineNetTotal;
+        totalVatAmount += breakdown.lineVatTotal;
+        totalGrossAmount += breakdown.lineGrossTotal;
+      });
+
+      document.getElementById('calcSubtotal').textContent = formatTRY(totalNetAmount);
+      document.getElementById('calcVat').textContent = formatTRY(totalVatAmount);
+      document.getElementById('calcGrandTotal').textContent = formatTRY(totalGrossAmount);
+      return totalGrossAmount;
+    }
+
+    async function handleCreateOrderSubmit(event) {
+      if (!can('create_order')) { if (event) event.preventDefault(); showToast('Sipariş girme yetkiniz yok.', 'error'); return; }
+      if (event) event.preventDefault();
+      const customer = document.getElementById('newCustomer').value.trim();
+      if (!customer) {
+        showToast('Lütfen müşteri / cari unvanı giriniz.', 'error');
+        return;
+      }
+
+      const staff = document.getElementById('newStaff').value;
+      const status = document.getElementById('newStatus').value;
+
+      const items = [];
+      let totalNetAmount = 0;
+      let totalVatAmount = 0;
+      let totalGrossAmount = 0;
+
+      document.querySelectorAll('#newOrderLinesBody tr').forEach(row => {
+        const qty = parseFloat(row.querySelector('.line-qty').value) || 1;
+        const grossInclUnitPrice = parseFloat(row.querySelector('.line-gross-unit').value) || 0;
+        const vatRate = parseFloat(row.querySelector('.line-vat').value);
+        const effectiveVat = isNaN(vatRate) ? getEffectiveVatRate(20) : vatRate;
+        const breakdown = computeLineBreakdown(grossInclUnitPrice, qty, effectiveVat);
+
+        items.push({
+          sku: row.querySelector('.line-sku').value,
+          name: row.querySelector('.line-name').value,
+          qty: breakdown.qty,
+          price: Number(breakdown.netUnitPrice.toFixed(4)),
+          grossUnitPrice: Number(breakdown.grossInclUnitPrice.toFixed(2)),
+          discount: 0,
+          vat: breakdown.vatRate,
+          netTotal: Number(breakdown.lineNetTotal.toFixed(2)),
+          vatTotal: Number(breakdown.lineVatTotal.toFixed(2)),
+          grossTotal: Number(breakdown.lineGrossTotal.toFixed(2))
+        });
+
+        totalNetAmount += breakdown.lineNetTotal;
+        totalVatAmount += breakdown.lineVatTotal;
+        totalGrossAmount += breakdown.lineGrossTotal;
+      });
+
+      if (items.some(i => !i.sku)) { showToast('Lütfen her satır için listeden bir ürün (barkod) seçin. Ürün yoksa önce Ürünler sekmesinden ekleyin.', 'error'); return; }
+      let created;
+      try {
+        created = (await api('order_create', { method: 'POST', body: { customer, staff, status, items, note: (document.getElementById('newNote').value || '').trim() } })).order;
+      } catch (err) { showToast(err.message, 'error'); return; }
+      const nextId = created.id;
+      const refDay = created.date.slice(0, 10);
+      orders.unshift(created);
+
+      document.getElementById('newOrderForm').reset();
+      document.getElementById('newOrderLinesBody').innerHTML = '';
+      addNewOrderLine();
+
+      switchView('orders');
+      renderOrdersTable();
+      showToast(`#${nextId} siparişi (${refDay}) oluşturuldu ve günlük metrikler güncellendi.`, 'success');
+    }
+
+    // Settings & Reset
+    // ===== KULLANICI & YETKİ SİSTEMİ (sunucu tabanlı: api.php + MySQL) =====
+    const PERMS = [
+      ['view_all', 'Tüm siparişleri görür (kapalıysa yalnız kendine atananlar)'],
+      ['create_order', 'Yeni sipariş girer'],
+      ['change_status', 'Sipariş durumunu değiştirir'],
+      ['dekont_invoice', 'Dekont yükler / fatura işlemleri yapar'],
+      ['view_reports', 'Raporları görür'],
+      ['assign_tasks', 'Siparişleri kullanıcılara görevlendirir'],
+      ['manage_products', 'Ürünleri ekler / düzenler / siler'],
+      ['settings', 'Ayarlar ekranına erişir']
+    ];
+    const DEFAULT_PERMS = ['create_order', 'change_status', 'dekont_invoice'];
+    let currentUser = null, usersCache = [];
+    const byId = id => document.getElementById(id);
+    const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+    async function api(action, opts = {}) {
+      const o = { method: opts.method || 'GET', credentials: 'same-origin', headers: { 'X-Requested-With': 'XMLHttpRequest' } };
+      if (opts.body) { o.headers['Content-Type'] = 'application/json'; o.body = JSON.stringify(opts.body); }
+      if (opts.form) o.body = opts.form;
+      let r;
+      try { r = await fetch('api.php?a=' + action, o); } catch (e) { throw new Error('Sunucuya ulaşılamadı. İnternet bağlantınızı kontrol edin.'); }
+      let d = {}; try { d = await r.json(); } catch (e) {}
+      if (r.status === 401 && action !== 'login' && action !== 'me') { resetClientState(); showLogin('Oturum süresi doldu. Lütfen tekrar giriş yapın.'); throw new Error('Oturum süresi doldu.'); }
+      if (!r.ok) throw new Error(d.error || 'İşlem başarısız (' + r.status + ').');
+      return d;
+    }
+    function isAdmin() { return !!currentUser && currentUser.role === 'admin'; }
+    function can(p) { if (!currentUser) return true; return currentUser.role === 'admin' || !!(currentUser.perms && currentUser.perms[p]); }
+    function visibleOrders() { return orders; }
+    function matchesAssignee(o) {
+      const el = byId('filterAssignee'); const f = el ? el.value : 'ALL';
+      if (f === 'ME') return !!currentUser && o.assignee === currentUser.id;
+      if (f === 'NONE') return !o.assignee;
+      return true;
+    }
+    function assigneeBadge(o) {
+      if (!o.assignee) return '';
+      const u = usersCache.find(x => x.id === o.assignee);
+      return u ? `<div class="text-[10px] font-semibold text-[#C8102E]">→ ${esc(u.name)}</div>` : '';
+    }
+    function showFormError(id, msg) { const el = byId(id); el.textContent = msg; el.classList.toggle('hidden', !msg); }
+    function showLogin(msg) { byId('loginOverlay').classList.remove('hidden'); showFormError('loginError', msg || ''); }
+    function resetClientState() {
+      currentUser = null; orders = []; usersCache = []; productsAll = []; productCatalog = [];
+      try { closeOrderDrawer(); } catch (e) {}
+      byId('loginUser').value = ''; byId('loginPass').value = '';
+    }
+    async function loadOrders() { orders = (await api('orders')).orders; }
+    async function loadProducts() {
+      productsAll = (await api('products')).products; renderModelChips();
+      productCatalog = productsAll.filter(p => p.active).map(p => ({ sku: p.barcode, name: `${p.brand} ${p.name}`.trim(), brand: p.brand, price: 0, vat: appSettings.defaultVat }));
+    }
+    function rebuildOrderLines() { byId('newOrderLinesBody').innerHTML = ''; addNewOrderLine(); }
+    function renderProductsView() {
+      const q = (byId('prodSearch').value || '').trim().toLowerCase();
+      const list = productsAll.filter(p => !q || `${p.brand} ${p.barcode} ${p.name}`.toLowerCase().includes(q));
+      byId('prodCount').textContent = `(${list.length}${q ? ' / ' + productsAll.length : ''})`;
+      const btn = 'px-2 py-1 rounded border border-gray-300 bg-white hover:bg-gray-100 text-gray-700 text-[11px] font-medium cursor-pointer';
+      byId('productsTableBody').innerHTML = list.map(p => `<tr class="${p.active ? '' : 'bg-gray-50 text-gray-400'}">
+        <td class="py-2.5 px-3 font-semibold">${esc(p.brand)}</td>
+        <td class="py-2.5 px-3 font-mono">${esc(p.barcode)}</td>
+        <td class="py-2.5 px-3">${esc(p.name)}</td>
+        <td class="py-2.5 px-3 whitespace-nowrap">${p.active ? '<span class="text-emerald-600">Aktif</span>' : 'Pasif'}</td>
+        <td class="py-2.5 px-3 text-right whitespace-nowrap">
+          <button type="button" class="${btn}" onclick="editProduct(${p.id})">Düzenle</button>
+          <button type="button" class="${btn}" onclick="toggleProductActive(${p.id})">${p.active ? 'Pasife Al' : 'Aktifleştir'}</button>
+          <button type="button" class="${btn} text-[#C8102E]" onclick="deleteProduct(${p.id})">Sil</button>
+        </td></tr>`).join('') || `<tr><td colspan="5" class="py-8 text-center text-gray-500">${productsAll.length ? 'Aramaya uygun ürün yok.' : 'Henüz ürün eklenmedi. Soldaki formdan ilk ürünü ekleyin.'}</td></tr>`;
+    }
+    function resetProductForm() {
+      ['pfId', 'pfBrand', 'pfBarcode', 'pfName'].forEach(i => byId(i).value = '');
+      byId('pfTitle').textContent = 'Yeni Ürün Ekle'; byId('pfSubmit').textContent = 'Ürünü Ekle';
+      byId('pfCancel').classList.add('hidden'); showFormError('pfError', '');
+    }
+    function editProduct(id) {
+      const p = productsAll.find(x => x.id === id); if (!p) return;
+      byId('pfId').value = p.id; byId('pfBrand').value = p.brand; byId('pfBarcode').value = p.barcode; byId('pfName').value = p.name;
+      byId('pfTitle').textContent = 'Ürünü Düzenle'; byId('pfSubmit').textContent = 'Değişiklikleri Kaydet';
+      byId('pfCancel').classList.remove('hidden'); showFormError('pfError', ''); byId('pfBrand').focus();
+    }
+    async function saveProduct(e) {
+      e.preventDefault();
+      const id = byId('pfId').value;
+      const body = { brand: byId('pfBrand').value.trim(), barcode: byId('pfBarcode').value.trim(), name: byId('pfName').value.trim() };
+      try {
+        await api(id ? 'product_update' : 'product_create', { method: 'POST', body: id ? Object.assign({ id: Number(id) }, body) : body });
+        await loadProducts(); catalogDirty = true; resetProductForm(); renderProductsView();
+        showToast(id ? 'Ürün güncellendi.' : `${body.brand} ${body.name} ürünü eklendi.`, 'success');
+      } catch (err) { showFormError('pfError', err.message); }
+    }
+    async function toggleProductActive(id) {
+      const p = productsAll.find(x => x.id === id); if (!p) return;
+      try { await api('product_update', { method: 'POST', body: { id, active: !p.active } }); await loadProducts(); catalogDirty = true; }
+      catch (err) { showToast(err.message, 'error'); }
+      renderProductsView();
+    }
+    async function deleteProduct(id) {
+      const p = productsAll.find(x => x.id === id); if (!p) return;
+      if (!confirm(`${p.brand} ${p.name} ürünü silinsin mi? Geçmiş siparişler etkilenmez.`)) return;
+      try { await api('product_delete', { method: 'POST', body: { id } }); await loadProducts(); catalogDirty = true; }
+      catch (err) { showToast(err.message, 'error'); }
+      renderProductsView();
+    }
+    async function loadUsersCache() { usersCache = (await api(isAdmin() ? 'users' : 'users_basic')).users; }
+    function applyDefaultVatToLines() {
+      document.querySelectorAll('#newOrderLinesBody tr').forEach(row => {
+        row.querySelector('.line-vat').value = appSettings.defaultVat;
+        row.querySelector('.line-vat-text').textContent = `%${appSettings.defaultVat}`;
+      });
+      recalculateNewOrderTotals();
+    }
+
+    async function initAuth() {
+      try { const d = await api('me'); if (d.user) { await startSession(d); return; } }
+      catch (e) { showLogin(e.message); return; }
+      showLogin();
+    }
+    async function handleLogin(e) {
+      e.preventDefault(); showFormError('loginError', '');
+      try {
+        const d = await api('login', { method: 'POST', body: { username: byId('loginUser').value.trim(), password: byId('loginPass').value } });
+        byId('loginPass').value = ''; await startSession(d);
+      } catch (err) { showFormError('loginError', err.message); }
+    }
+    async function startSession(d) {
+      currentUser = d.user;
+      appSettings.defaultVat = Number(d.settings && d.settings.defaultVat) || 20;
+      try { await Promise.all([loadOrders(), loadUsersCache(), loadProducts()]); }
+      catch (err) { currentUser = null; showLogin(err.message); return; }
+      byId('loginOverlay').classList.add('hidden');
+      byId('settingDefaultVat').value = appSettings.defaultVat;
+      rebuildOrderLines(); applyDefaultVatToLines(); applyPermissions();
+      setDailyMetricDate(DEFAULT_TODAY); setReportPeriod(reportPeriodMode || 'MONTHLY');
+      renderOrdersTable(); renderReportingView(); renderUsersView();
+      switchView('orders');
+    }
+    async function logout() {
+      try { await api('logout', { method: 'POST', body: {} }); } catch (e) {}
+      resetClientState(); showLogin();
+    }
+    function applyPermissions() {
+      byId('nav-users').classList.toggle('hidden', !isAdmin());
+      byId('nav-new-order').classList.toggle('hidden', !can('create_order'));
+      byId('nav-reporting').classList.toggle('hidden', !can('view_reports'));
+      byId('nav-settings').classList.toggle('hidden', !can('settings'));
+      byId('nav-products').classList.toggle('hidden', !can('manage_products'));
+      byId('headerNewOrderBtn').classList.toggle('hidden', !can('create_order'));
+      byId('headerUserLabel').textContent = `${currentUser.name} · ${isAdmin() ? 'Admin' : 'Kullanıcı'}`;
+    }
+    async function saveSettings() {
+      const vat = parseFloat(byId('settingDefaultVat').value);
+      try {
+        const d = await api('settings_save', { method: 'POST', body: { defaultVat: isNaN(vat) ? 20 : vat } });
+        appSettings.defaultVat = d.settings.defaultVat; applyDefaultVatToLines();
+        showToast('Ayarlar kaydedildi.', 'success');
+      } catch (err) { showToast(err.message, 'error'); }
+    }
+    // Diğer kullanıcıların girdiği siparişleri görmek için veriyi periyodik yenile
+    setInterval(async () => {
+      if (!currentUser || document.hidden || !byId('orderDrawer') || !byId('orderDrawer').classList.contains('hidden')) return;
+      try {
+        const before = productsAll.length;
+        await Promise.all([loadOrders(), loadProducts()]);
+        if (productsAll.length !== before) catalogDirty = true;
+        renderOrdersTable(); renderReportingView();
+      } catch (e) {}
+    }, 45000);
+
+    function renderNewUserPerms() {
+      byId('newUserPerms').innerHTML = PERMS.map(([k, l]) =>
+        `<label class="flex items-center gap-2"><input type="checkbox" id="np_${k}" ${DEFAULT_PERMS.includes(k) ? 'checked' : ''} class="rounded text-[#C8102E]" /><span>${l}</span></label>`).join('');
+    }
+    async function createUser(e) {
+      e.preventDefault(); if (!isAdmin()) return;
+      const perms = {}; PERMS.forEach(([k]) => perms[k] = byId('np_' + k).checked);
+      try {
+        await api('user_create', { method: 'POST', body: { name: byId('nuName').value.trim(), username: byId('nuUsername').value.trim(), password: byId('nuPassword').value, role: byId('nuRole').value, perms } });
+        const nm = byId('nuName').value.trim();
+        ['nuName', 'nuUsername', 'nuPassword'].forEach(i => byId(i).value = '');
+        showFormError('nuError', ''); await loadUsersCache(); renderUsersView();
+        showToast(`${nm} kullanıcısı oluşturuldu.`, 'success');
+      } catch (err) { showFormError('nuError', err.message); }
+    }
+    function renderUsersView() {
+      byId('usersTableBody').innerHTML = usersCache.map(u => {
+        const adm = u.role === 'admin', me = currentUser && u.id === currentUser.id;
+        const cnt = orders.filter(o => o.assignee === u.id).length;
+        const checks = PERMS.map(([k, l]) =>
+          `<label class="flex items-center gap-1.5"><input type="checkbox" ${adm || (u.perms && u.perms[k]) ? 'checked' : ''} ${adm ? 'disabled' : ''} onchange="toggleUserPerm(${u.id},'${k}',this.checked)" class="rounded text-[#C8102E]" /><span>${l}</span></label>`).join('');
+        const btn = 'px-2 py-1 rounded border border-gray-300 bg-white hover:bg-gray-100 text-gray-700 text-[11px] font-medium cursor-pointer';
+        return `<tr class="align-top">
+          <td class="py-3 px-3"><div class="font-semibold text-gray-900">${esc(u.name)}${me ? ' (siz)' : ''}</div><div class="text-[11px] text-gray-500">@${esc(u.username)}</div></td>
+          <td class="py-3 px-3 whitespace-nowrap"><div class="font-semibold ${adm ? 'text-[#C8102E]' : 'text-gray-700'}">${adm ? 'Admin' : 'Kullanıcı'}</div><div class="text-[11px] ${u.active ? 'text-emerald-600' : 'text-gray-400'}">${u.active ? 'Aktif' : 'Devre dışı'}</div></td>
+          <td class="py-3 px-3 space-y-1 text-gray-700">${adm ? '<div class="text-gray-500 mb-1">Tüm yetkiler + kullanıcı yönetimi</div>' : ''}${checks}</td>
+          <td class="py-3 px-3 text-center font-bold text-gray-900">${cnt}</td>
+          <td class="py-3 px-3 text-right"><div class="inline-flex flex-col gap-1.5 items-end">
+            <button type="button" class="${btn}" onclick="toggleUserRole(${u.id})">${adm ? 'Adminliği Kaldır' : 'Admin Yap'}</button>
+            <button type="button" class="${btn}" onclick="toggleUserActive(${u.id})">${u.active ? 'Devre Dışı Bırak' : 'Aktifleştir'}</button>
+            <button type="button" class="${btn}" onclick="resetUserPassword(${u.id})">Şifre Sıfırla</button>
+            <button type="button" class="${btn} text-[#C8102E]" onclick="deleteUser(${u.id})">Sil</button>
+          </div></td></tr>`;
+      }).join('') || '<tr><td colspan="5" class="py-8 text-center text-gray-500">Kullanıcı yok.</td></tr>';
+    }
+    async function updateUser(id, patch, okMsg) {
+      try {
+        const d = await api('user_update', { method: 'POST', body: Object.assign({ id }, patch) });
+        await loadUsersCache();
+        if (currentUser && currentUser.id === id) { currentUser = d.user; applyPermissions(); }
+        if (okMsg) showToast(okMsg, 'success');
+      } catch (err) { showToast(err.message, 'error'); }
+      renderUsersView();
+    }
+    function toggleUserPerm(id, key, val) {
+      const u = usersCache.find(x => x.id === id); if (!u) return;
+      updateUser(id, { perms: Object.assign({}, u.perms, { [key]: val }) });
+    }
+    function toggleUserRole(id) { const u = usersCache.find(x => x.id === id); if (u) updateUser(id, { role: u.role === 'admin' ? 'user' : 'admin' }); }
+    function toggleUserActive(id) { const u = usersCache.find(x => x.id === id); if (u) updateUser(id, { active: !u.active }); }
+    function resetUserPassword(id) {
+      const pw = prompt('Yeni şifre (en az 8 karakter):'); if (pw == null) return;
+      updateUser(id, { password: pw }, 'Şifre güncellendi.');
+    }
+    async function deleteUser(id) {
+      const u = usersCache.find(x => x.id === id); if (!u) return;
+      if (!confirm(`${u.name} kullanıcısı silinsin mi? Üzerindeki görevler atanmamış olur.`)) return;
+      try {
+        await api('user_delete', { method: 'POST', body: { id } });
+        await Promise.all([loadUsersCache(), loadOrders()]); renderOrdersTable();
+      } catch (err) { showToast(err.message, 'error'); }
+      renderUsersView();
+    }
+    function populateAssignSelect(order) {
+      const sel = byId('drawerAssignSelect');
+      sel.innerHTML = '<option value="">— Atanmamış —</option>' + usersCache.filter(u => u.active)
+        .map(u => `<option value="${u.id}">${esc(u.name)} (@${esc(u.username)})</option>`).join('');
+      sel.value = order.assignee || '';
+      sel.disabled = !can('assign_tasks');
+      byId('drawerStatusSelect').disabled = !can('change_status');
+      byId('drawerNoteText').textContent = order.note || '';
+      byId('drawerNoteBox').classList.toggle('hidden', !order.note);
+      const ib = byId('drawerInvoiceBtn');
+      ib.textContent = order.invoice ? 'Faturayı Değiştir' : 'Fatura Yükle';
+      ib.disabled = !can('dekont_invoice');
+    }
+    async function assignOrderFromDrawer() {
+      const order = orders.find(o => o.id === activeDrawerOrderId); if (!order) return;
+      const sel = byId('drawerAssignSelect');
+      try {
+        Object.assign(order, (await api('order_update', { method: 'POST', body: { id: order.id, assignee: sel.value ? Number(sel.value) : null } })).order);
+      } catch (err) { showToast(err.message, 'error'); populateAssignSelect(order); return; }
+      const u = usersCache.find(x => x.id === order.assignee);
+      renderOrdersTable();
+      if (!can('view_all') && order.assignee !== currentUser.id) { try { await loadOrders(); } catch (e) {} renderOrdersTable(); closeOrderDrawer(); }
+      showToast(u ? `#${order.id} siparişi ${u.name} kullanıcısına görev olarak atandı.` : `#${order.id} siparişinin görevlendirmesi kaldırıldı.`, 'info');
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      renderOrdersTable();
+      renderReportingView();
+      addNewOrderLine();
+      renderNewUserPerms();
+      initAuth();
+    });
+  </script>
+</body>
+</html>
